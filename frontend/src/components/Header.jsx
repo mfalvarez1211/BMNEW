@@ -209,31 +209,6 @@ const Header = () => {
                     {item.name}
                   </Link>
                 ))}
-                
-                {/* Mobile Categories */}
-                {isFilmsPage && onCategoryChange && (
-                  <div className="pt-3 border-t border-white/5 mt-3">
-                    <p className="px-4 py-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">Categories</p>
-                    <div className="max-h-48 overflow-y-auto">
-                      {CATEGORIES.slice(0, 8).map((category) => (
-                        <button
-                          key={category}
-                          onClick={() => {
-                            onCategoryChange(category);
-                            setMobileMenuOpen(false);
-                          }}
-                          className={`w-full text-left px-4 py-2.5 text-sm rounded-lg ${
-                            selectedCategory === category
-                              ? "text-white bg-white/10"
-                              : "text-slate-400 hover:text-white hover:bg-white/5"
-                          }`}
-                        >
-                          {category}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
 
                 {!user && (
                   <div className="pt-3 border-t border-white/5 mt-3 space-y-2">
