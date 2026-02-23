@@ -357,7 +357,7 @@ const CategoryRow = ({ title, films, showRank, watchlist, onWatchlistToggle, del
   );
 };
 
-// Carousel Card Component
+// Carousel Card Component - Large 3x size
 const CarouselCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
@@ -368,16 +368,16 @@ const CarouselCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
         className="flex-shrink-0 relative cursor-pointer group"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        whileHover={{ scale: 1.05, zIndex: 10 }}
+        whileHover={{ scale: 1.03, zIndex: 10 }}
         transition={{ duration: 0.2 }}
       >
         {/* Rank Number (for Top 10) */}
         {rank && (
-          <div className="absolute -left-4 bottom-0 z-10">
+          <div className="absolute -left-8 bottom-0 z-10">
             <span 
-              className="text-[80px] font-black text-transparent leading-none"
+              className="text-[180px] font-black text-transparent leading-none"
               style={{ 
-                WebkitTextStroke: "2px rgba(255,255,255,0.3)",
+                WebkitTextStroke: "3px rgba(255,255,255,0.3)",
                 fontFamily: "system-ui"
               }}
             >
@@ -386,9 +386,9 @@ const CarouselCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
           </div>
         )}
 
-        {/* Card */}
-        <div className={`relative overflow-hidden rounded-lg bg-[#111] ${rank ? "ml-8" : ""}`}
-          style={{ width: rank ? "160px" : "200px" }}
+        {/* Card - 3x bigger */}
+        <div className={`relative overflow-hidden rounded-xl bg-[#111] ${rank ? "ml-16" : ""}`}
+          style={{ width: rank ? "340px" : "400px" }}
         >
           {/* Poster */}
           <div className="relative aspect-[2/3]">
@@ -405,35 +405,42 @@ const CarouselCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
             />
             
             {/* Hover Overlay */}
-            <div className={`absolute inset-0 flex flex-col justify-end p-3 transition-opacity duration-200 ${isHovered ? "opacity-100" : "opacity-0"}`}>
+            <div className={`absolute inset-0 flex flex-col justify-end p-6 transition-opacity duration-200 ${isHovered ? "opacity-100" : "opacity-0"}`}>
               {/* Play Button */}
               <div className="absolute inset-0 flex items-center justify-center">
                 <motion.div
                   initial={{ scale: 0.8, opacity: 0 }}
                   animate={isHovered ? { scale: 1, opacity: 1 } : { scale: 0.8, opacity: 0 }}
-                  className="w-12 h-12 rounded-full bg-white flex items-center justify-center"
+                  className="w-20 h-20 rounded-full bg-white flex items-center justify-center"
                 >
-                  <Play className="w-5 h-5 text-black fill-black ml-0.5" />
+                  <Play className="w-9 h-9 text-black fill-black ml-1" />
                 </motion.div>
               </div>
 
               {/* Bottom Info */}
               <div className="relative z-10">
-                <h3 className="font-semibold text-white text-sm line-clamp-1 mb-1">
+                <h3 className="font-bold text-white text-xl line-clamp-2 mb-2">
                   {film.title}
                 </h3>
-                <div className="flex items-center gap-2 text-xs text-slate-400">
+                <div className="flex items-center gap-3 text-base text-slate-300">
                   <span>{film.year}</span>
                   <span>•</span>
                   <span>{film.duration}</span>
+                </div>
+                <div className="flex flex-wrap gap-2 mt-3">
+                  {film.genre?.slice(0, 2).map((g) => (
+                    <span key={g} className="px-3 py-1 text-sm bg-white/10 text-white rounded-full">
+                      {g}
+                    </span>
+                  ))}
                 </div>
               </div>
             </div>
 
             {/* Rating Badge */}
             {film.rating > 0 && (
-              <div className="absolute top-2 left-2 bg-black/70 backdrop-blur-md px-1.5 py-0.5 rounded text-xs font-semibold text-yellow-400 flex items-center gap-0.5">
-                <Star className="w-3 h-3 fill-yellow-400" />
+              <div className="absolute top-4 left-4 bg-black/70 backdrop-blur-md px-3 py-1.5 rounded-lg text-base font-bold text-yellow-400 flex items-center gap-1.5">
+                <Star className="w-5 h-5 fill-yellow-400" />
                 {film.rating.toFixed(1)}
               </div>
             )}
@@ -441,13 +448,13 @@ const CarouselCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
             {/* Watchlist Button */}
             <button
               onClick={onWatchlistToggle}
-              className={`absolute top-2 right-2 w-7 h-7 rounded-full backdrop-blur-md flex items-center justify-center border transition-all opacity-0 group-hover:opacity-100 ${
+              className={`absolute top-4 right-4 w-12 h-12 rounded-full backdrop-blur-md flex items-center justify-center border-2 transition-all opacity-0 group-hover:opacity-100 ${
                 isInWatchlist
                   ? "bg-white text-black border-white"
-                  : "bg-black/50 text-white border-white/20 hover:bg-white/20"
+                  : "bg-black/50 text-white border-white/30 hover:bg-white/20"
               }`}
             >
-              {isInWatchlist ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+              {isInWatchlist ? <Check className="w-6 h-6" /> : <Plus className="w-6 h-6" />}
             </button>
           </div>
         </div>
