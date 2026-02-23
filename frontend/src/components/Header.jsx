@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Search, User, Menu, X, Film, ChevronRight, ChevronDown } from "lucide-react";
+import { Search, User, Menu, X, Film, ChevronRight } from "lucide-react";
 import { useAuth } from "@/App";
 import {
   DropdownMenu,
