@@ -4,6 +4,16 @@
     background-color: #020204;
 }
 
+/* Hide scrollbar utility class */
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+
 /* Hero section styles */
 .hero-section {
     position: relative;
