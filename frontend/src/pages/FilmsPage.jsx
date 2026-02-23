@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Play, Plus, Info, ChevronLeft, ChevronRight, Check, Volume2, VolumeX, Pause } from "lucide-react";
+import { Play, Plus, ChevronLeft, ChevronRight, Check, Star, Users, Film, Sparkles, ArrowRight, Clock } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
 import { API, useAuth } from "@/App";
@@ -13,7 +13,6 @@ const FilmsPage = () => {
   const [featuredTrailers, setFeaturedTrailers] = useState([]);
   const [currentTrailerIndex, setCurrentTrailerIndex] = useState(0);
   const [films, setFilms] = useState([]);
-  const [categories, setCategories] = useState([]);
   const [watchlist, setWatchlist] = useState([]);
   const [loading, setLoading] = useState(true);
   const { user, token } = useAuth();
@@ -23,12 +22,11 @@ const FilmsPage = () => {
     fetchData();
   }, [user, token]);
 
-  // Auto-rotate trailer carousel
   useEffect(() => {
     if (featuredTrailers.length > 1) {
       const interval = setInterval(() => {
         setCurrentTrailerIndex((prev) => (prev + 1) % featuredTrailers.length);
-      }, 8000);
+      }, 6000);
       return () => clearInterval(interval);
     }
   }, [featuredTrailers.length]);
@@ -43,28 +41,15 @@ const FilmsPage = () => {
       
       setFeaturedFilm(featuredRes.data);
       setFilms(filmsRes.data);
-      
-      // Get top 3 trailers for carousel
-      const topTrailers = trailersRes.data.slice(0, 3);
-      setFeaturedTrailers(topTrailers);
+      setFeaturedTrailers(trailersRes.data.slice(0, 3));
 
-      // Extract unique categories
-      const allCategories = new Set();
-      filmsRes.data.forEach(film => {
-        film.category?.forEach(cat => allCategories.add(cat));
-      });
-      setCategories(Array.from(allCategories));
-
-      // Fetch watchlist if logged in
       if (user && token) {
         try {
           const watchlistRes = await axios.get(`${API}/watchlist`, {
             headers: { Authorization: `Bearer ${token}` }
           });
           setWatchlist(watchlistRes.data.map(f => f.id));
-        } catch (e) {
-          console.log("Watchlist fetch error:", e);
-        }
+        } catch (e) {}
       }
     } catch (error) {
       console.error("Error fetching films:", error);
@@ -79,18 +64,13 @@ const FilmsPage = () => {
       navigate("/auth");
       return;
     }
-
     try {
       if (watchlist.includes(filmId)) {
-        await axios.delete(`${API}/watchlist/${filmId}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        await axios.delete(`${API}/watchlist/${filmId}`, { headers: { Authorization: `Bearer ${token}` } });
         setWatchlist(prev => prev.filter(id => id !== filmId));
         toast.success("Removed from watchlist");
       } else {
-        await axios.post(`${API}/watchlist/${filmId}`, {}, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        await axios.post(`${API}/watchlist/${filmId}`, {}, { headers: { Authorization: `Bearer ${token}` } });
         setWatchlist(prev => [...prev, filmId]);
         toast.success("Added to watchlist");
       }
@@ -99,26 +79,12 @@ const FilmsPage = () => {
     }
   };
 
-  const getFilmsByCategory = (category) => {
-    return films.filter(film => film.category?.includes(category));
-  };
+  const getFilmsByCategory = (category) => films.filter(film => film.category?.includes(category));
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#020204] pt-16">
-        <div className="h-[90vh] bg-background-surface skeleton" />
-        <div className="px-8 py-8 space-y-8">
-          {[1, 2, 3].map(i => (
-            <div key={i}>
-              <div className="h-6 w-40 bg-background-surface skeleton mb-4 rounded" />
-              <div className="flex gap-4">
-                {[1, 2, 3, 4, 5].map(j => (
-                  <div key={j} className="w-[180px] aspect-[2/3] bg-background-surface skeleton rounded-lg" />
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
+      <div className="min-h-screen bg-[#030303] pt-16">
+        <div className="h-screen bg-[#0a0a0a] animate-pulse" />
       </div>
     );
   }
@@ -126,136 +92,115 @@ const FilmsPage = () => {
   const currentTrailer = featuredTrailers[currentTrailerIndex];
 
   return (
-    <div data-testid="films-page" className="min-h-screen bg-[#020204]">
-      {/* Featured Trailer Carousel */}
+    <div data-testid="films-page" className="min-h-screen bg-[#030303]">
+      {/* Hero Trailer Carousel */}
       {featuredTrailers.length > 0 && (
-        <section className="relative h-[90vh] min-h-[700px] overflow-hidden">
+        <section className="relative h-screen min-h-[700px] overflow-hidden">
           <AnimatePresence mode="wait">
             <motion.div
               key={currentTrailerIndex}
-              initial={{ opacity: 0, scale: 1.1 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 1.05 }}
-              transition={{ duration: 1, ease: "easeOut" }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.8 }}
               className="absolute inset-0"
             >
-              {/* Background Image */}
               <div
-                className="absolute inset-0"
+                className="absolute inset-0 scale-105"
                 style={{
                   backgroundImage: `url(${currentTrailer.thumbnail_url})`,
                   backgroundSize: "cover",
                   backgroundPosition: "center"
                 }}
               />
-              {/* Gradient Overlays */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#020204] via-[#020204]/40 to-[#020204]/30" />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#020204]/80 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#030303] via-[#030303]/70 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#030303] via-transparent to-[#030303]/50" />
             </motion.div>
           </AnimatePresence>
 
-          {/* Animated Grain Texture */}
-          <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJhIiB4PSIwIiB5PSIwIj48ZmVUdXJidWxlbmNlIGJhc2VGcmVxdWVuY3k9Ii43NSIgc3RpdGNoVGlsZXM9InN0aXRjaCIgdHlwZT0iZnJhY3RhbE5vaXNlIi8+PGZlQ29sb3JNYXRyaXggdHlwZT0ic2F0dXJhdGUiIHZhbHVlcz0iMCIvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbHRlcj0idXJsKCNhKSIvPjwvc3ZnPg==')]" />
-
-          {/* Play Button Center */}
-          <Link
-            to={`/trailers/${currentTrailer.id}`}
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20"
-          >
-            <motion.div
-              whileHover={{ scale: 1.15 }}
-              whileTap={{ scale: 0.95 }}
-              className="relative"
-            >
-              <div className="w-24 h-24 rounded-full bg-white/10 backdrop-blur-xl flex items-center justify-center border border-white/20 cursor-pointer group hover:bg-white/20 transition-all duration-300">
-                <Play className="w-10 h-10 text-white fill-white ml-1 group-hover:scale-110 transition-transform" />
-              </div>
-              <div className="absolute inset-0 rounded-full animate-ping bg-white/10" style={{ animationDuration: "2s" }} />
-            </motion.div>
-          </Link>
-
           {/* Content */}
-          <div className="absolute bottom-0 left-0 right-0 z-10 px-8 md:px-16 pb-32">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentTrailerIndex}
-                initial={{ opacity: 0, y: 40 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.6 }}
-                className="max-w-3xl"
-              >
-                <div className="flex items-center gap-3 mb-4">
-                  <span className="px-3 py-1 text-xs font-semibold tracking-wider uppercase bg-gradient-to-r from-amber-400 to-yellow-500 text-[#020204] rounded-full">
-                    Featured Trailer
-                  </span>
-                  <span className="text-slate-400 text-sm">{currentTrailer.duration}</span>
-                </div>
-                <h1
-                  data-testid="featured-trailer-title"
-                  className="font-heading text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-4 leading-[1.1]"
-                >
-                  {currentTrailer.title}
-                </h1>
-                <p className="text-slate-300 text-lg md:text-xl leading-relaxed mb-8 max-w-2xl">
-                  {currentTrailer.logline}
-                </p>
-                <div className="flex flex-wrap gap-4">
-                  <Link to={`/trailers/${currentTrailer.id}`}>
-                    <Button
-                      data-testid="hero-watch-trailer-btn"
-                      className="bg-white text-[#020204] hover:bg-slate-100 px-8 py-6 rounded-full font-semibold text-base flex items-center gap-3 shadow-2xl shadow-white/20 hover:shadow-white/30 transition-all"
+          <div className="relative z-10 h-full flex items-center">
+            <div className="max-w-[1800px] mx-auto px-5 md:px-8 w-full">
+              <div className="max-w-2xl">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={currentTrailerIndex}
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -20 }}
+                    transition={{ duration: 0.5 }}
+                  >
+                    <div className="flex items-center gap-3 mb-6">
+                      <span className="px-3 py-1.5 text-xs font-bold tracking-wider uppercase bg-gradient-to-r from-rose-500 to-purple-600 text-white rounded-md">
+                        Now Streaming
+                      </span>
+                      <span className="flex items-center gap-1.5 text-sm text-slate-400">
+                        <Clock className="w-4 h-4" />
+                        {currentTrailer.duration}
+                      </span>
+                    </div>
+                    
+                    <h1
+                      data-testid="featured-trailer-title"
+                      className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-5 leading-[1.05] tracking-tight"
                     >
-                      <Play className="w-5 h-5 fill-[#020204]" />
-                      Watch Trailer
-                    </Button>
-                  </Link>
-                  {currentTrailer.film_id && (
-                    <Link to={`/films/${currentTrailer.film_id}`}>
+                      {currentTrailer.title}
+                    </h1>
+                    
+                    <p className="text-lg md:text-xl text-slate-300 leading-relaxed mb-8 max-w-xl">
+                      {currentTrailer.logline}
+                    </p>
+                    
+                    <div className="flex flex-wrap items-center gap-4">
+                      <Link to={`/trailers/${currentTrailer.id}`}>
+                        <Button
+                          data-testid="hero-watch-btn"
+                          className="bg-white text-black hover:bg-slate-100 px-8 py-6 rounded-xl font-bold text-base flex items-center gap-2.5 shadow-2xl hover:shadow-white/20 transition-all group"
+                        >
+                          <Play className="w-5 h-5 fill-black" />
+                          Watch Now
+                        </Button>
+                      </Link>
                       <Button
-                        className="bg-white/10 text-white hover:bg-white/20 px-8 py-6 rounded-full font-semibold text-base backdrop-blur-xl border border-white/10 flex items-center gap-3"
+                        className="bg-white/10 text-white hover:bg-white/20 px-7 py-6 rounded-xl font-semibold text-base backdrop-blur-xl border border-white/10 flex items-center gap-2"
                       >
-                        <Info className="w-5 h-5" />
-                        View Film
+                        <Plus className="w-5 h-5" />
+                        My List
                       </Button>
-                    </Link>
-                  )}
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+
+                {/* Trailer Indicators */}
+                <div className="flex items-center gap-3 mt-12">
+                  {featuredTrailers.map((_, index) => (
+                    <button
+                      key={index}
+                      data-testid={`trailer-indicator-${index}`}
+                      onClick={() => setCurrentTrailerIndex(index)}
+                      className={`h-1.5 rounded-full transition-all duration-500 ${
+                        index === currentTrailerIndex
+                          ? "w-12 bg-gradient-to-r from-rose-500 to-purple-600"
+                          : "w-6 bg-white/20 hover:bg-white/40"
+                      }`}
+                    />
+                  ))}
                 </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          {/* Trailer Carousel Indicators */}
-          <div className="absolute bottom-10 right-8 md:right-16 z-20 flex flex-col items-end gap-4">
-            <div className="flex gap-2">
-              {featuredTrailers.map((_, index) => (
-                <button
-                  key={index}
-                  data-testid={`trailer-indicator-${index}`}
-                  onClick={() => setCurrentTrailerIndex(index)}
-                  className={`transition-all duration-300 rounded-full ${
-                    index === currentTrailerIndex
-                      ? "w-10 h-2 bg-gradient-to-r from-amber-400 to-yellow-500"
-                      : "w-2 h-2 bg-white/30 hover:bg-white/50"
-                  }`}
-                />
-              ))}
+              </div>
             </div>
-            <p className="text-xs text-slate-500 tracking-wider">
-              {currentTrailerIndex + 1} / {featuredTrailers.length}
-            </p>
           </div>
 
-          {/* Thumbnail Preview Strip */}
-          <div className="absolute bottom-32 right-8 md:right-16 z-20 hidden lg:flex gap-3">
+          {/* Thumbnail Strip */}
+          <div className="absolute bottom-8 right-8 z-20 hidden lg:flex items-end gap-3">
             {featuredTrailers.map((trailer, index) => (
-              <button
+              <motion.button
                 key={trailer.id}
                 onClick={() => setCurrentTrailerIndex(index)}
-                className={`relative w-28 aspect-video rounded-lg overflow-hidden transition-all duration-300 ${
+                whileHover={{ y: -5 }}
+                className={`relative rounded-xl overflow-hidden transition-all duration-300 ${
                   index === currentTrailerIndex
-                    ? "ring-2 ring-amber-400 scale-105"
-                    : "opacity-50 hover:opacity-80"
+                    ? "w-40 h-24 ring-2 ring-rose-500 ring-offset-2 ring-offset-[#030303]"
+                    : "w-32 h-20 opacity-60 hover:opacity-100"
                 }`}
               >
                 <img
@@ -264,102 +209,187 @@ const FilmsPage = () => {
                   className="w-full h-full object-cover"
                 />
                 {index === currentTrailerIndex && (
-                  <div className="absolute inset-0 bg-amber-400/20" />
+                  <div className="absolute inset-0 border-2 border-rose-500 rounded-xl" />
                 )}
-              </button>
+              </motion.button>
             ))}
           </div>
         </section>
       )}
 
-      {/* Featured Film Section */}
-      {featuredFilm && (
-        <section className="relative py-20 px-8 md:px-16">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-1 h-8 bg-gradient-to-b from-amber-400 to-yellow-500 rounded-full" />
-              <h2 className="text-2xl font-semibold text-slate-200">Now Streaming</h2>
+      {/* Social Proof Bar */}
+      <section className="relative z-20 bg-[#0a0a0a] border-y border-white/5">
+        <div className="max-w-[1800px] mx-auto px-5 md:px-8 py-8">
+          <div className="flex flex-wrap items-center justify-between gap-8">
+            <div className="flex items-center gap-8 md:gap-12">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-rose-500/20 to-purple-600/20 flex items-center justify-center">
+                  <Film className="w-6 h-6 text-rose-400" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-white">500+</p>
+                  <p className="text-sm text-slate-500">Premium Films</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-rose-500/20 to-purple-600/20 flex items-center justify-center">
+                  <Users className="w-6 h-6 text-rose-400" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-white">50K+</p>
+                  <p className="text-sm text-slate-500">Active Users</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-rose-500/20 to-purple-600/20 flex items-center justify-center">
+                  <Star className="w-6 h-6 text-rose-400" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-white">4.9</p>
+                  <p className="text-sm text-slate-500">User Rating</p>
+                </div>
+              </div>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-              <motion.div
-                initial={{ opacity: 0, x: -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6 }}
-              >
-                <span className="text-amber-400 text-sm font-medium tracking-wider uppercase mb-2 block">
-                  Featured Film
-                </span>
-                <h3 className="font-heading text-4xl md:text-5xl font-bold text-white mb-4">
-                  {featuredFilm.title}
-                </h3>
-                <div className="flex flex-wrap items-center gap-4 mb-4 text-sm text-slate-400">
-                  <span className="text-amber-400 font-semibold">★ {featuredFilm.rating}</span>
-                  <span>{featuredFilm.year}</span>
-                  <span>{featuredFilm.duration}</span>
-                  <span>{featuredFilm.genre.join(" • ")}</span>
-                </div>
-                <p className="text-slate-400 leading-relaxed mb-8 line-clamp-3">
-                  {featuredFilm.synopsis}
-                </p>
-                <div className="flex flex-wrap gap-3">
-                  <Link to={`/films/${featuredFilm.id}`}>
-                    <Button className="bg-gradient-to-r from-amber-400 to-yellow-500 text-[#020204] hover:from-amber-300 hover:to-yellow-400 px-8 py-5 rounded-full font-semibold flex items-center gap-2">
-                      <Play className="w-5 h-5 fill-[#020204]" />
-                      Play Now
+            {!user && (
+              <Link to="/auth?mode=register">
+                <Button
+                  data-testid="social-proof-trial-btn"
+                  className="bg-gradient-to-r from-rose-500 to-purple-600 text-white hover:opacity-90 px-6 py-5 rounded-xl font-semibold flex items-center gap-2 shadow-lg shadow-rose-500/25"
+                >
+                  Start Free Trial
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+              </Link>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Film */}
+      {featuredFilm && (
+        <section className="relative py-16 px-5 md:px-8">
+          <div className="max-w-[1800px] mx-auto">
+            <div className="flex items-center gap-3 mb-8">
+              <Sparkles className="w-5 h-5 text-rose-400" />
+              <h2 className="text-xl font-bold text-white">Editor's Pick</h2>
+            </div>
+            
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-center">
+              <div className="lg:col-span-2 order-2 lg:order-1">
+                <motion.div
+                  initial={{ opacity: 0, x: -30 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                >
+                  <div className="flex items-center gap-3 mb-4">
+                    <span className="flex items-center gap-1 text-rose-400 font-semibold">
+                      <Star className="w-4 h-4 fill-rose-400" />
+                      {featuredFilm.rating}
+                    </span>
+                    <span className="text-slate-500">|</span>
+                    <span className="text-slate-400">{featuredFilm.year}</span>
+                    <span className="text-slate-500">|</span>
+                    <span className="text-slate-400">{featuredFilm.duration}</span>
+                  </div>
+                  
+                  <h3 className="text-4xl md:text-5xl font-bold text-white mb-4 leading-tight">
+                    {featuredFilm.title}
+                  </h3>
+                  
+                  <div className="flex flex-wrap gap-2 mb-5">
+                    {featuredFilm.genre.map((g) => (
+                      <span key={g} className="px-3 py-1 text-sm bg-white/5 text-slate-300 rounded-lg">
+                        {g}
+                      </span>
+                    ))}
+                  </div>
+                  
+                  <p className="text-slate-400 leading-relaxed mb-8">
+                    {featuredFilm.synopsis}
+                  </p>
+                  
+                  <div className="flex flex-wrap gap-3">
+                    <Link to={`/films/${featuredFilm.id}`}>
+                      <Button className="bg-white text-black hover:bg-slate-100 px-7 py-5 rounded-xl font-bold flex items-center gap-2">
+                        <Play className="w-5 h-5 fill-black" />
+                        Play Now
+                      </Button>
+                    </Link>
+                    <Button
+                      onClick={() => handleAddToWatchlist(featuredFilm.id)}
+                      className="bg-white/10 text-white hover:bg-white/20 px-6 py-5 rounded-xl font-semibold border border-white/10 flex items-center gap-2"
+                    >
+                      {watchlist.includes(featuredFilm.id) ? <Check className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+                      {watchlist.includes(featuredFilm.id) ? "In List" : "My List"}
                     </Button>
-                  </Link>
-                  <Button
-                    onClick={() => handleAddToWatchlist(featuredFilm.id)}
-                    className="bg-white/10 text-white hover:bg-white/20 px-6 py-5 rounded-full backdrop-blur-md border border-white/10 flex items-center gap-2"
-                  >
-                    {watchlist.includes(featuredFilm.id) ? (
-                      <>
-                        <Check className="w-5 h-5" />
-                        In Watchlist
-                      </>
-                    ) : (
-                      <>
-                        <Plus className="w-5 h-5" />
-                        Add to List
-                      </>
-                    )}
-                  </Button>
-                </div>
-              </motion.div>
+                  </div>
+                </motion.div>
+              </div>
+              
               <motion.div
                 initial={{ opacity: 0, x: 30 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.2 }}
-                className="relative"
+                className="lg:col-span-3 order-1 lg:order-2"
               >
-                <Link to={`/films/${featuredFilm.id}`} className="block">
-                  <div className="relative aspect-video rounded-2xl overflow-hidden group cursor-pointer">
+                <Link to={`/films/${featuredFilm.id}`} className="block group">
+                  <div className="relative aspect-video rounded-2xl overflow-hidden">
                     <img
                       src={featuredFilm.backdrop_url}
                       alt={featuredFilm.title}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#020204]/80 to-transparent" />
-                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                      <div className="w-20 h-20 rounded-full bg-white/20 backdrop-blur-xl flex items-center justify-center border border-white/20">
+                    <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+                      <motion.div
+                        whileHover={{ scale: 1.1 }}
+                        className="w-20 h-20 rounded-full bg-white/20 backdrop-blur-xl flex items-center justify-center border border-white/30 opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
                         <Play className="w-8 h-8 text-white fill-white ml-1" />
-                      </div>
+                      </motion.div>
                     </div>
                   </div>
                 </Link>
-                {/* Decorative glow */}
-                <div className="absolute -inset-4 bg-gradient-to-r from-amber-500/10 to-yellow-500/10 rounded-3xl blur-3xl -z-10" />
               </motion.div>
             </div>
           </div>
         </section>
       )}
 
-      {/* Category Rows */}
-      <section className="relative z-20 pb-20">
-        {["Trending Now", "New on Block Moon", "Award Winners", "Sci-Fi", "Drama", "Action", "Thriller", "Comedy", "International Cinema", "Independent Picks", "Festival Selections"].map(category => {
+      {/* CTA Banner */}
+      {!user && (
+        <section className="relative py-16 px-5 md:px-8 overflow-hidden">
+          <div className="max-w-[1800px] mx-auto">
+            <div className="relative bg-gradient-to-r from-rose-500/10 via-purple-500/10 to-rose-500/10 rounded-3xl p-8 md:p-12 border border-white/5 overflow-hidden">
+              <div className="absolute top-0 right-0 w-96 h-96 bg-rose-500/20 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2" />
+              <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-500/20 rounded-full blur-[100px] translate-y-1/2 -translate-x-1/2" />
+              
+              <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                <div>
+                  <h3 className="text-3xl md:text-4xl font-bold text-white mb-3">
+                    Ready to start watching?
+                  </h3>
+                  <p className="text-slate-400 text-lg">
+                    Join thousands of film enthusiasts. Start your free trial today.
+                  </p>
+                </div>
+                <Link to="/auth?mode=register">
+                  <Button
+                    data-testid="cta-trial-btn"
+                    className="bg-white text-black hover:bg-slate-100 px-8 py-6 rounded-xl font-bold text-base flex items-center gap-2 whitespace-nowrap shadow-xl"
+                  >
+                    Start Free Trial
+                    <ArrowRight className="w-5 h-5" />
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Film Categories */}
+      <section className="pb-20">
+        {["Trending Now", "New on Block Moon", "Award Winners", "Sci-Fi", "Drama", "Action", "Thriller", "Comedy"].map(category => {
           const categoryFilms = getFilmsByCategory(category);
           if (categoryFilms.length === 0) return null;
 
@@ -393,41 +423,37 @@ const CategoryRow = ({ title, films, watchlist, onWatchlistChange }) => {
 
   const scroll = (direction) => {
     if (scrollRef.current) {
-      const scrollAmount = 600;
       scrollRef.current.scrollBy({
-        left: direction === "left" ? -scrollAmount : scrollAmount,
+        left: direction === "left" ? -500 : 500,
         behavior: "smooth"
       });
     }
   };
 
   return (
-    <div className="category-row mb-10 group/row" data-testid={`category-${title.toLowerCase().replace(/\s+/g, '-')}`}>
-      <div className="flex items-center gap-3 mb-5 px-8 md:px-16">
-        <div className="w-1 h-6 bg-gradient-to-b from-amber-400/80 to-transparent rounded-full" />
-        <h2 className="text-xl font-semibold text-slate-100">
-          {title}
-        </h2>
+    <div className="mb-10 group/row" data-testid={`category-${title.toLowerCase().replace(/\s+/g, '-')}`}>
+      <div className="flex items-center gap-3 mb-5 px-5 md:px-8">
+        <h2 className="text-xl font-bold text-white">{title}</h2>
+        <ChevronRight className="w-5 h-5 text-slate-600" />
       </div>
+      
       <div className="relative">
-        {/* Left Arrow */}
         {showLeftArrow && (
           <button
             onClick={() => scroll("left")}
-            className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-[#020204]/90 backdrop-blur-xl rounded-full flex items-center justify-center border border-white/10 opacity-0 group-hover/row:opacity-100 transition-opacity hover:bg-white/10"
+            className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-11 h-11 bg-black/80 backdrop-blur-xl rounded-full flex items-center justify-center border border-white/10 opacity-0 group-hover/row:opacity-100 transition-opacity hover:bg-white/10"
           >
-            <ChevronLeft className="w-6 h-6 text-white" />
+            <ChevronLeft className="w-5 h-5 text-white" />
           </button>
         )}
 
-        {/* Films Container */}
         <div
           ref={scrollRef}
           onScroll={handleScroll}
-          className="flex gap-4 overflow-x-auto pb-4 px-8 md:px-16 scrollbar-hide snap-x"
+          className="flex gap-4 overflow-x-auto pb-4 px-5 md:px-8 scrollbar-hide snap-x"
         >
           {films.map((film) => (
-            <div key={film.id} className="flex-shrink-0 w-[180px] snap-start">
+            <div key={film.id} className="flex-shrink-0 w-[170px] snap-start">
               <FilmCard
                 film={film}
                 inWatchlist={watchlist.includes(film.id)}
@@ -437,13 +463,12 @@ const CategoryRow = ({ title, films, watchlist, onWatchlistChange }) => {
           ))}
         </div>
 
-        {/* Right Arrow */}
         {showRightArrow && (
           <button
             onClick={() => scroll("right")}
-            className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-[#020204]/90 backdrop-blur-xl rounded-full flex items-center justify-center border border-white/10 opacity-0 group-hover/row:opacity-100 transition-opacity hover:bg-white/10"
+            className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-11 h-11 bg-black/80 backdrop-blur-xl rounded-full flex items-center justify-center border border-white/10 opacity-0 group-hover/row:opacity-100 transition-opacity hover:bg-white/10"
           >
-            <ChevronRight className="w-6 h-6 text-white" />
+            <ChevronRight className="w-5 h-5 text-white" />
           </button>
         )}
       </div>
