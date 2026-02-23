@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Play, Plus, Check, Star, Clock, ChevronDown } from "lucide-react";
+import { Play, Plus, Check, Star, Clock, ChevronLeft, ChevronRight, Info } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
 import { API, useAuth } from "@/App";
@@ -8,12 +8,23 @@ import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
+// Category definitions for rows
+const CATEGORY_ROWS = [
+  { title: "What's New", filter: "New on Block Moon", type: "category" },
+  { title: "Top 10 This Week", filter: "Trending Now", type: "category", showRank: true },
+  { title: "Action Movies", filter: "Action", type: "genre" },
+  { title: "Drama", filter: "Drama", type: "genre" },
+  { title: "Sci-Fi Collection", filter: "Sci-Fi", type: "genre" },
+  { title: "Award Winners", filter: "Award Winners", type: "category" },
+  { title: "Thriller", filter: "Thriller", type: "genre" },
+  { title: "International Cinema", filter: "International Cinema", type: "category" },
+  { title: "Comedy", filter: "Comedy", type: "genre" },
+  { title: "Independent Picks", filter: "Independent Picks", type: "category" },
+];
+
 const FilmsPage = () => {
   const [films, setFilms] = useState([]);
-  const [featuredTrailers, setFeaturedTrailers] = useState([]);
-  const [currentTrailerIndex, setCurrentTrailerIndex] = useState(0);
-  const [selectedCategory, setSelectedCategory] = useState("All Films");
-  const [filteredFilms, setFilteredFilms] = useState([]);
+  const [featuredFilm, setFeaturedFilm] = useState(null);
   const [watchlist, setWatchlist] = useState([]);
   const [loading, setLoading] = useState(true);
   const { user, token } = useAuth();
@@ -23,28 +34,15 @@ const FilmsPage = () => {
     fetchData();
   }, [user, token]);
 
-  useEffect(() => {
-    if (featuredTrailers.length > 1) {
-      const interval = setInterval(() => {
-        setCurrentTrailerIndex((prev) => (prev + 1) % featuredTrailers.length);
-      }, 7000);
-      return () => clearInterval(interval);
-    }
-  }, [featuredTrailers.length]);
-
-  useEffect(() => {
-    filterFilms();
-  }, [films, selectedCategory]);
-
   const fetchData = async () => {
     try {
-      const [filmsRes, trailersRes] = await Promise.all([
+      const [filmsRes, featuredRes] = await Promise.all([
         axios.get(`${API}/films`),
-        axios.get(`${API}/trailers`)
+        axios.get(`${API}/films/featured`)
       ]);
       
       setFilms(filmsRes.data);
-      setFeaturedTrailers(trailersRes.data.slice(0, 3));
+      setFeaturedFilm(featuredRes.data);
 
       if (user && token) {
         try {
@@ -61,26 +59,12 @@ const FilmsPage = () => {
     }
   };
 
-  const filterFilms = () => {
-    if (selectedCategory === "All Films") {
-      setFilteredFilms(films);
-    } else if (["Trending Now", "New Releases", "Award Winners", "International", "Independent", "Festival Picks"].includes(selectedCategory)) {
-      const categoryMap = {
-        "Trending Now": "Trending Now",
-        "New Releases": "New on Block Moon",
-        "Award Winners": "Award Winners",
-        "International": "International Cinema",
-        "Independent": "Independent Picks",
-        "Festival Picks": "Festival Selections"
-      };
-      setFilteredFilms(films.filter(f => f.category?.includes(categoryMap[selectedCategory])));
+  const getFilmsForCategory = (filter, type) => {
+    if (type === "genre") {
+      return films.filter(f => f.genre?.includes(filter));
     } else {
-      setFilteredFilms(films.filter(f => f.genre?.includes(selectedCategory)));
+      return films.filter(f => f.category?.includes(filter));
     }
-  };
-
-  const handleCategoryChange = (category) => {
-    setSelectedCategory(category);
   };
 
   const handleAddToWatchlist = async (filmId, e) => {
@@ -110,223 +94,354 @@ const FilmsPage = () => {
   if (loading) {
     return (
       <>
-        <Header selectedCategory={selectedCategory} onCategoryChange={handleCategoryChange} />
+        <Header />
         <div className="min-h-screen bg-[#020204] pt-16">
-          <div className="h-[50vh] bg-[#0a0a0a] animate-pulse" />
-          <div className="p-8">
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-              {[...Array(10)].map((_, i) => (
-                <div key={i} className="aspect-[2/3] bg-[#111] animate-pulse rounded-xl" />
-              ))}
-            </div>
+          <div className="h-[66vh] bg-[#0a0a0a] animate-pulse" />
+          <div className="px-8 py-8 space-y-8">
+            {[...Array(3)].map((_, i) => (
+              <div key={i}>
+                <div className="h-6 w-48 bg-[#111] rounded mb-4" />
+                <div className="flex gap-4 overflow-hidden">
+                  {[...Array(6)].map((_, j) => (
+                    <div key={j} className="flex-shrink-0 w-[200px] aspect-[2/3] bg-[#111] animate-pulse rounded-lg" />
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </>
     );
   }
 
-  const currentTrailer = featuredTrailers[currentTrailerIndex];
-
   return (
     <>
-      {/* Custom Header with Categories */}
-      <Header selectedCategory={selectedCategory} onCategoryChange={handleCategoryChange} />
+      <Header />
       
       <div data-testid="films-page" className="min-h-screen bg-[#020204] pt-16">
-        {/* Featured Trailer Hero */}
-        {featuredTrailers.length > 0 && currentTrailer && (
-          <section className="relative h-[50vh] min-h-[400px] overflow-hidden">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentTrailerIndex}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.6 }}
-                className="absolute inset-0"
-              >
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    backgroundImage: `url(${currentTrailer.thumbnail_url})`,
-                    backgroundSize: "cover",
-                    backgroundPosition: "center"
-                  }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#020204] via-[#020204]/80 to-[#020204]/40" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#020204] via-transparent to-[#020204]/60" />
-              </motion.div>
-            </AnimatePresence>
-
-            <div className="relative z-10 h-full flex items-center px-8 md:px-12">
-              <div className="max-w-xl">
-                <motion.div
-                  key={currentTrailerIndex}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5 }}
-                >
-                  <span className="inline-block px-3 py-1 text-xs font-semibold tracking-wider uppercase bg-white/10 text-white rounded mb-4 backdrop-blur-sm border border-white/10">
-                    Featured Trailer
-                  </span>
-                  <h1 className="font-heading text-4xl md:text-5xl font-bold text-white mb-3 leading-tight">
-                    {currentTrailer.title}
-                  </h1>
-                  <p className="text-slate-300 text-base leading-relaxed mb-6 line-clamp-2">
-                    {currentTrailer.logline}
-                  </p>
-                  <Link to={`/trailers/${currentTrailer.id}`}>
-                    <Button className="bg-white text-black hover:bg-slate-100 px-6 py-5 rounded-lg font-semibold flex items-center gap-2">
-                      <Play className="w-5 h-5 fill-black" />
-                      Watch Trailer
-                    </Button>
-                  </Link>
-                </motion.div>
-              </div>
-            </div>
-
-            {/* Trailer Indicators */}
-            <div className="absolute bottom-6 right-8 z-20 flex gap-2">
-              {featuredTrailers.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => setCurrentTrailerIndex(index)}
-                  className={`h-1.5 rounded-full transition-all ${
-                    index === currentTrailerIndex ? "w-8 bg-white" : "w-4 bg-white/30 hover:bg-white/50"
-                  }`}
-                />
-              ))}
-            </div>
-          </section>
+        {/* Hero Section - 2/3 of screen */}
+        {featuredFilm && (
+          <HeroSection 
+            film={featuredFilm} 
+            isInWatchlist={watchlist.includes(featuredFilm.id)}
+            onWatchlistToggle={(e) => handleAddToWatchlist(featuredFilm.id, e)}
+          />
         )}
 
-        {/* Main Content */}
-        <main className="px-6 md:px-8 lg:px-12 py-8">
-          {/* Category Header */}
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h2 className="text-2xl md:text-3xl font-bold text-white mb-1">
-                {selectedCategory}
-              </h2>
-              <p className="text-slate-500 text-sm">
-                {filteredFilms.length} film{filteredFilms.length !== 1 ? 's' : ''} available
-              </p>
-            </div>
-          </div>
-
-          {/* Films Grid - Large Cards */}
-          {filteredFilms.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-5 md:gap-6">
-              {filteredFilms.map((film, index) => (
-                <motion.div
-                  key={film.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: index * 0.03 }}
-                >
-                  <LargeFilmCard
-                    film={film}
-                    isInWatchlist={watchlist.includes(film.id)}
-                    onWatchlistToggle={(e) => handleAddToWatchlist(film.id, e)}
-                  />
-                </motion.div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-20">
-              <p className="text-slate-500 text-lg">No films found in this category</p>
-            </div>
-          )}
+        {/* Category Rows */}
+        <main className="relative z-10 -mt-24 pb-16">
+          {CATEGORY_ROWS.map((row, index) => {
+            const categoryFilms = getFilmsForCategory(row.filter, row.type);
+            if (categoryFilms.length === 0) return null;
+            
+            return (
+              <CategoryRow
+                key={row.title}
+                title={row.title}
+                films={categoryFilms}
+                showRank={row.showRank}
+                watchlist={watchlist}
+                onWatchlistToggle={handleAddToWatchlist}
+                delay={index * 0.1}
+              />
+            );
+          })}
         </main>
       </div>
     </>
   );
 };
 
-// Large Film Card Component
-const LargeFilmCard = ({ film, isInWatchlist, onWatchlistToggle }) => {
+// Hero Section Component - 2/3 screen height
+const HeroSection = ({ film, isInWatchlist, onWatchlistToggle }) => {
+  const [imageLoaded, setImageLoaded] = useState(false);
+
+  return (
+    <section className="relative h-[66vh] min-h-[500px] overflow-hidden">
+      {/* Background Image */}
+      <div className="absolute inset-0">
+        {!imageLoaded && (
+          <div className="absolute inset-0 bg-[#0a0a0a] animate-pulse" />
+        )}
+        <img
+          src={film.backdrop_url || film.poster_url}
+          alt={film.title}
+          className={`w-full h-full object-cover transition-opacity duration-700 ${imageLoaded ? "opacity-100" : "opacity-0"}`}
+          onLoad={() => setImageLoaded(true)}
+        />
+        {/* Gradients */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#020204] via-[#020204]/70 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#020204] via-[#020204]/20 to-transparent" />
+        <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-[#020204] to-transparent" />
+      </div>
+
+      {/* Content */}
+      <div className="relative z-10 h-full flex items-center px-8 md:px-12 lg:px-16">
+        <motion.div 
+          className="max-w-2xl"
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.2 }}
+        >
+          {/* Featured Badge */}
+          <span className="inline-block px-3 py-1 text-xs font-bold tracking-widest uppercase bg-red-600 text-white rounded mb-5">
+            Featured Film
+          </span>
+
+          {/* Title */}
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4 leading-tight">
+            {film.title}
+          </h1>
+
+          {/* Meta Info */}
+          <div className="flex items-center gap-4 text-sm text-slate-300 mb-4">
+            {film.rating > 0 && (
+              <span className="flex items-center gap-1.5 text-yellow-400 font-semibold">
+                <Star className="w-4 h-4 fill-yellow-400" />
+                {film.rating.toFixed(1)}
+              </span>
+            )}
+            <span>{film.year}</span>
+            <span className="flex items-center gap-1">
+              <Clock className="w-4 h-4" />
+              {film.duration}
+            </span>
+            <span className="px-2 py-0.5 border border-slate-600 rounded text-xs">
+              {film.genre?.[0]}
+            </span>
+          </div>
+
+          {/* Synopsis */}
+          <p className="text-slate-300 text-base md:text-lg leading-relaxed mb-8 line-clamp-3">
+            {film.synopsis}
+          </p>
+
+          {/* Buttons */}
+          <div className="flex items-center gap-4">
+            <Link to={`/films/${film.id}`}>
+              <Button 
+                data-testid="hero-play-btn"
+                className="bg-white text-black hover:bg-slate-100 px-8 py-6 rounded-lg font-bold text-base flex items-center gap-2"
+              >
+                <Play className="w-5 h-5 fill-black" />
+                Play
+              </Button>
+            </Link>
+            <Link to={`/films/${film.id}`}>
+              <Button 
+                data-testid="hero-info-btn"
+                variant="outline"
+                className="bg-white/20 backdrop-blur-sm border-white/20 text-white hover:bg-white/30 px-6 py-6 rounded-lg font-semibold text-base flex items-center gap-2"
+              >
+                <Info className="w-5 h-5" />
+                More Info
+              </Button>
+            </Link>
+            <button
+              onClick={onWatchlistToggle}
+              data-testid="hero-watchlist-btn"
+              className={`w-12 h-12 rounded-full backdrop-blur-md flex items-center justify-center border-2 transition-all ${
+                isInWatchlist
+                  ? "bg-white text-black border-white"
+                  : "bg-white/10 text-white border-white/30 hover:bg-white/20"
+              }`}
+            >
+              {isInWatchlist ? <Check className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+// Category Row Component (Netflix-style horizontal scroll)
+const CategoryRow = ({ title, films, showRank, watchlist, onWatchlistToggle, delay = 0 }) => {
+  const scrollRef = useRef(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+
+  const checkScroll = () => {
+    if (scrollRef.current) {
+      const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
+      setCanScrollLeft(scrollLeft > 0);
+      setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 10);
+    }
+  };
+
+  useEffect(() => {
+    checkScroll();
+    const el = scrollRef.current;
+    if (el) {
+      el.addEventListener("scroll", checkScroll);
+      return () => el.removeEventListener("scroll", checkScroll);
+    }
+  }, [films]);
+
+  const scroll = (direction) => {
+    if (scrollRef.current) {
+      const scrollAmount = scrollRef.current.clientWidth * 0.8;
+      scrollRef.current.scrollBy({
+        left: direction === "left" ? -scrollAmount : scrollAmount,
+        behavior: "smooth"
+      });
+    }
+  };
+
+  return (
+    <motion.div 
+      className="mb-8 group/row"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay }}
+    >
+      {/* Row Title */}
+      <div className="px-8 md:px-12 lg:px-16 mb-3">
+        <h2 className="text-lg md:text-xl font-semibold text-white flex items-center gap-2">
+          {title}
+          <ChevronRight className="w-5 h-5 text-slate-500 opacity-0 group-hover/row:opacity-100 transition-opacity" />
+        </h2>
+      </div>
+
+      {/* Carousel */}
+      <div className="relative group/carousel">
+        {/* Left Arrow */}
+        {canScrollLeft && (
+          <button
+            onClick={() => scroll("left")}
+            className="absolute left-0 top-0 bottom-0 z-20 w-12 md:w-16 flex items-center justify-center bg-gradient-to-r from-[#020204] to-transparent opacity-0 group-hover/carousel:opacity-100 transition-opacity"
+          >
+            <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center hover:bg-white/20 transition-colors">
+              <ChevronLeft className="w-6 h-6 text-white" />
+            </div>
+          </button>
+        )}
+
+        {/* Right Arrow */}
+        {canScrollRight && (
+          <button
+            onClick={() => scroll("right")}
+            className="absolute right-0 top-0 bottom-0 z-20 w-12 md:w-16 flex items-center justify-center bg-gradient-to-l from-[#020204] to-transparent opacity-0 group-hover/carousel:opacity-100 transition-opacity"
+          >
+            <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center hover:bg-white/20 transition-colors">
+              <ChevronRight className="w-6 h-6 text-white" />
+            </div>
+          </button>
+        )}
+
+        {/* Scrollable Container */}
+        <div
+          ref={scrollRef}
+          className="flex gap-3 overflow-x-auto scrollbar-hide px-8 md:px-12 lg:px-16 pb-4"
+          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+        >
+          {films.slice(0, 10).map((film, index) => (
+            <CarouselCard
+              key={film.id}
+              film={film}
+              rank={showRank ? index + 1 : null}
+              isInWatchlist={watchlist.includes(film.id)}
+              onWatchlistToggle={(e) => onWatchlistToggle(film.id, e)}
+            />
+          ))}
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+// Carousel Card Component
+const CarouselCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
 
   return (
     <Link to={`/films/${film.id}`} data-testid={`film-card-${film.id}`}>
       <motion.div
-        className="group relative rounded-xl overflow-hidden cursor-pointer bg-[#111] border border-white/5 hover:border-white/20 transition-all"
+        className="flex-shrink-0 relative cursor-pointer group"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        whileHover={{ y: -8 }}
-        transition={{ duration: 0.3 }}
+        whileHover={{ scale: 1.05, zIndex: 10 }}
+        transition={{ duration: 0.2 }}
       >
-        {/* Poster */}
-        <div className="relative aspect-[2/3]">
-          {!imageLoaded && (
-            <div className="absolute inset-0 bg-[#1a1a1a] animate-pulse" />
-          )}
-          <img
-            src={film.poster_url}
-            alt={film.title}
-            className={`w-full h-full object-cover transition-all duration-500 ${
-              imageLoaded ? "opacity-100" : "opacity-0"
-            } ${isHovered ? "scale-105 brightness-75" : "scale-100"}`}
-            onLoad={() => setImageLoaded(true)}
-          />
-          
-          {/* Hover Overlay */}
-          <div className={`absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent transition-opacity duration-300 ${isHovered ? "opacity-100" : "opacity-0"}`}>
-            <div className="absolute inset-0 flex items-center justify-center">
-              <motion.div
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={isHovered ? { scale: 1, opacity: 1 } : { scale: 0.8, opacity: 0 }}
-                className="w-14 h-14 rounded-full bg-white/20 backdrop-blur-xl flex items-center justify-center border border-white/30"
-              >
-                <Play className="w-6 h-6 text-white fill-white ml-1" />
-              </motion.div>
-            </div>
-          </div>
-
-          {/* Rating Badge */}
-          {film.rating > 0 && (
-            <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-2 py-1 rounded-lg text-sm font-semibold text-yellow-400 flex items-center gap-1 border border-white/10">
-              <Star className="w-3.5 h-3.5 fill-yellow-400" />
-              {film.rating.toFixed(1)}
-            </div>
-          )}
-
-          {/* Watchlist Button */}
-          <button
-            onClick={onWatchlistToggle}
-            className={`absolute top-3 right-3 w-9 h-9 rounded-full backdrop-blur-md flex items-center justify-center border transition-all ${
-              isInWatchlist
-                ? "bg-white text-black border-white"
-                : "bg-black/50 text-white border-white/20 hover:bg-white/20"
-            }`}
-          >
-            {isInWatchlist ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-          </button>
-        </div>
-
-        {/* Film Info */}
-        <div className="p-4">
-          <h3 className="font-semibold text-white text-base mb-2 line-clamp-1 group-hover:text-slate-200">
-            {film.title}
-          </h3>
-          <div className="flex items-center gap-2 text-sm text-slate-500 mb-3">
-            <span>{film.year}</span>
-            <span className="w-1 h-1 rounded-full bg-slate-600" />
-            <span className="flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5" />
-              {film.duration}
+        {/* Rank Number (for Top 10) */}
+        {rank && (
+          <div className="absolute -left-4 bottom-0 z-10">
+            <span 
+              className="text-[80px] font-black text-transparent leading-none"
+              style={{ 
+                WebkitTextStroke: "2px rgba(255,255,255,0.3)",
+                fontFamily: "system-ui"
+              }}
+            >
+              {rank}
             </span>
           </div>
-          <div className="flex flex-wrap gap-1.5">
-            {film.genre.slice(0, 2).map((g) => (
-              <span
-                key={g}
-                className="px-2 py-0.5 text-xs bg-white/5 text-slate-400 rounded border border-white/5"
-              >
-                {g}
-              </span>
-            ))}
+        )}
+
+        {/* Card */}
+        <div className={`relative overflow-hidden rounded-lg bg-[#111] ${rank ? "ml-8" : ""}`}
+          style={{ width: rank ? "160px" : "200px" }}
+        >
+          {/* Poster */}
+          <div className="relative aspect-[2/3]">
+            {!imageLoaded && (
+              <div className="absolute inset-0 bg-[#1a1a1a] animate-pulse" />
+            )}
+            <img
+              src={film.poster_url}
+              alt={film.title}
+              className={`w-full h-full object-cover transition-all duration-300 ${
+                imageLoaded ? "opacity-100" : "opacity-0"
+              } ${isHovered ? "brightness-50" : "brightness-100"}`}
+              onLoad={() => setImageLoaded(true)}
+            />
+            
+            {/* Hover Overlay */}
+            <div className={`absolute inset-0 flex flex-col justify-end p-3 transition-opacity duration-200 ${isHovered ? "opacity-100" : "opacity-0"}`}>
+              {/* Play Button */}
+              <div className="absolute inset-0 flex items-center justify-center">
+                <motion.div
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  animate={isHovered ? { scale: 1, opacity: 1 } : { scale: 0.8, opacity: 0 }}
+                  className="w-12 h-12 rounded-full bg-white flex items-center justify-center"
+                >
+                  <Play className="w-5 h-5 text-black fill-black ml-0.5" />
+                </motion.div>
+              </div>
+
+              {/* Bottom Info */}
+              <div className="relative z-10">
+                <h3 className="font-semibold text-white text-sm line-clamp-1 mb-1">
+                  {film.title}
+                </h3>
+                <div className="flex items-center gap-2 text-xs text-slate-400">
+                  <span>{film.year}</span>
+                  <span>•</span>
+                  <span>{film.duration}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Rating Badge */}
+            {film.rating > 0 && (
+              <div className="absolute top-2 left-2 bg-black/70 backdrop-blur-md px-1.5 py-0.5 rounded text-xs font-semibold text-yellow-400 flex items-center gap-0.5">
+                <Star className="w-3 h-3 fill-yellow-400" />
+                {film.rating.toFixed(1)}
+              </div>
+            )}
+
+            {/* Watchlist Button */}
+            <button
+              onClick={onWatchlistToggle}
+              className={`absolute top-2 right-2 w-7 h-7 rounded-full backdrop-blur-md flex items-center justify-center border transition-all opacity-0 group-hover:opacity-100 ${
+                isInWatchlist
+                  ? "bg-white text-black border-white"
+                  : "bg-black/50 text-white border-white/20 hover:bg-white/20"
+              }`}
+            >
+              {isInWatchlist ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+            </button>
           </div>
         </div>
       </motion.div>
