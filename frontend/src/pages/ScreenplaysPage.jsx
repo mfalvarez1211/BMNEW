@@ -186,7 +186,7 @@ const ScreenplaysPage = () => {
       </section>
 
       {/* Filters */}
-      <section className="px-8 py-6 border-b border-white/5 sticky top-16 z-30 bg-[#020204]/95 backdrop-blur-xl">
+      <section className="px-8 py-6 border-b border-white/5 sticky top-16 z-40 bg-[#020204]/95 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2 text-slate-400">
@@ -204,7 +204,7 @@ const ScreenplaysPage = () => {
               >
                 <SelectValue placeholder="Genre" />
               </SelectTrigger>
-              <SelectContent className="bg-[#0A0A0C] border-white/10">
+              <SelectContent className="bg-[#0A0A0C] border-white/10 z-50">
                 <SelectItem value="all">All Genres</SelectItem>
                 {genres.map(g => (
                   <SelectItem key={g} value={g}>{g}</SelectItem>
@@ -222,7 +222,7 @@ const ScreenplaysPage = () => {
               >
                 <SelectValue placeholder="Format" />
               </SelectTrigger>
-              <SelectContent className="bg-[#0A0A0C] border-white/10">
+              <SelectContent className="bg-[#0A0A0C] border-white/10 z-50">
                 <SelectItem value="all">All Formats</SelectItem>
                 <SelectItem value="Feature">Feature</SelectItem>
                 <SelectItem value="Pilot">Pilot</SelectItem>
@@ -240,7 +240,7 @@ const ScreenplaysPage = () => {
               >
                 <SelectValue placeholder="Budget" />
               </SelectTrigger>
-              <SelectContent className="bg-[#0A0A0C] border-white/10">
+              <SelectContent className="bg-[#0A0A0C] border-white/10 z-50">
                 <SelectItem value="all">All Budgets</SelectItem>
                 <SelectItem value="Low">Low</SelectItem>
                 <SelectItem value="Mid">Mid</SelectItem>
@@ -258,7 +258,7 @@ const ScreenplaysPage = () => {
               >
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
-              <SelectContent className="bg-[#0A0A0C] border-white/10">
+              <SelectContent className="bg-[#0A0A0C] border-white/10 z-50">
                 <SelectItem value="all">All Statuses</SelectItem>
                 <SelectItem value="Available">Available</SelectItem>
                 <SelectItem value="Optioned">Optioned</SelectItem>
