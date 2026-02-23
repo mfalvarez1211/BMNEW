@@ -8,7 +8,7 @@ import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
-// Category definitions for rows
+// Category definitions for rows - 16 categories total
 const CATEGORY_ROWS = [
   { title: "What's New", filter: "New on Block Moon", type: "category" },
   { title: "Top 10 This Week", filter: "Trending Now", type: "category", showRank: true },
@@ -20,6 +20,13 @@ const CATEGORY_ROWS = [
   { title: "International Cinema", filter: "International Cinema", type: "category" },
   { title: "Comedy", filter: "Comedy", type: "genre" },
   { title: "Independent Picks", filter: "Independent Picks", type: "category" },
+  // 6 new categories
+  { title: "Mystery", filter: "Mystery", type: "genre" },
+  { title: "Romance", filter: "Romance", type: "genre" },
+  { title: "Documentary", filter: "Documentary", type: "genre" },
+  { title: "Festival Selections", filter: "Festival Selections", type: "category" },
+  { title: "Critically Acclaimed", filter: "Award Winners", type: "category" },
+  { title: "Editor's Choice", filter: "Featured", type: "category" },
 ];
 
 const FilmsPage = () => {
