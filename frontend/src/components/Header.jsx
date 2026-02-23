@@ -12,25 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 
-const CATEGORIES = [
-  "All Films",
-  "Trending Now",
-  "New Releases",
-  "Award Winners",
-  "Sci-Fi",
-  "Drama",
-  "Action",
-  "Thriller",
-  "Comedy",
-  "Mystery",
-  "Romance",
-  "Documentary",
-  "International",
-  "Independent",
-  "Festival Picks"
-];
-
-const Header = ({ selectedCategory, onCategoryChange }) => {
+const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
