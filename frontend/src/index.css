@@ -112,11 +112,20 @@
 
 /* Moonlight glow effect */
 .moonlight-glow {
-    box-shadow: 0 0 20px -5px rgba(226, 232, 240, 0.15);
+    box-shadow: 0 0 20px -5px rgba(251, 191, 36, 0.15);
 }
 
 .moonlight-glow-hover:hover {
-    box-shadow: 0 0 30px -5px rgba(226, 232, 240, 0.3);
+    box-shadow: 0 0 30px -5px rgba(251, 191, 36, 0.3);
+}
+
+/* Gold accent glow */
+.gold-glow {
+    box-shadow: 0 0 30px -5px rgba(251, 191, 36, 0.2);
+}
+
+.gold-glow-hover:hover {
+    box-shadow: 0 0 40px -5px rgba(251, 191, 36, 0.4);
 }
 
 /* Film card hover effects */
