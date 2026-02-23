@@ -3,17 +3,17 @@
 ## Original Problem Statement
 Netflix-Style VOD + Industry Acquisition Platform for Block Moon Studio with:
 - Header containing ONLY 3 navigation items: Films, Trailers, Screenplays
-- **Prominent Sign In/Sign Up buttons** visible in header (not hidden)
+- **"Start Free Trial"** button prominently displayed in header
 - **Featured Trailer Carousel** showing TOP 3 trailers on home page
-- Dark cinematic theme with **gold/amber** accent colors
-- More creative and elegant design
+- **Modern, engaging, conversion-focused** design to convince prospects
+- Social proof elements (stats, testimonials)
 
 ## User Choices
 - Authentication: JWT-based custom auth
 - Video Hosting: Mock/placeholder URLs
 - File Storage: Mock file system
 - Admin Panel: No (seed with sample data only)
-- Theme: Dark cinematic with gold/amber accents (more creative/elegant)
+- Theme: Modern dark with rose/pink/purple gradient accents
 
 ## User Personas
 1. **Viewer** - Film enthusiasts browsing and watching content
@@ -44,22 +44,27 @@ Netflix-Style VOD + Industry Acquisition Platform for Block Moon Studio with:
 - Search functionality
 - Database seeding with sample data
 
-### Frontend (React) - V2 Creative Redesign
-- **Header**: Gold accent pill-shaped tabs, prominent "Sign In" + "Sign Up Free" buttons
-- **Films page**: Featured Trailer Carousel (3 trailers with auto-rotate), "Now Streaming" section, Netflix-style film carousels
+### Frontend (React) - V3 Modern Conversion-Focused Design
+- **Header**: "Start Free Trial" gradient button + "Sign In" link + 3 tabs (Films, Trailers, Screenplays)
+- **Films page**: 
+  - Full-screen trailer carousel with thumbnails and auto-rotate
+  - Social proof bar (500+ Premium Films, 50K+ Active Users, 4.9 Rating)
+  - Editor's Pick featured film section
+  - CTA banner for non-logged users
+  - Netflix-style film carousels
+- **Auth pages**: Split-screen layout with benefits checklist, "Start Free Trial" CTA
 - Trailers page with featured hero + category grids
 - Screenplays marketplace with filters
-- **Auth pages**: Elegant glassmorphism design with mode toggle
 - Profile page with watchlist
 - Search page with multi-content results
-- Footer with platform links
 
-### Design System
-- Playfair Display (headings) + DM Sans (body) typography
-- Dark theme: #020204 background, #0A0A0C surface
-- **Gold/amber accent colors** (amber-400 to yellow-500 gradient)
-- Glassmorphism effects
+### Design System - Modern & Engaging
+- Bold typography for impact
+- Dark theme: #030303 background
+- **Rose/Pink/Purple gradient accents** (rose-500 to purple-600)
+- Glassmorphism effects with backdrop blur
 - Smooth hover animations + page transitions
+- Conversion-focused CTAs with glowing effects
 
 ## Prioritized Backlog
 
