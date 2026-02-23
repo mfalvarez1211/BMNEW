@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Search, User, Menu, X, Film, ChevronRight } from "lucide-react";
+import { Search, User, Menu, X, Film, ChevronRight, ChevronDown } from "lucide-react";
 import { useAuth } from "@/App";
 import {
   DropdownMenu,
@@ -12,11 +12,30 @@ import {
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 
-const Header = () => {
+const CATEGORIES = [
+  "All Films",
+  "Trending Now",
+  "New Releases",
+  "Award Winners",
+  "Sci-Fi",
+  "Drama",
+  "Action",
+  "Thriller",
+  "Comedy",
+  "Mystery",
+  "Romance",
+  "Documentary",
+  "International",
+  "Independent",
+  "Festival Picks"
+];
+
+const Header = ({ selectedCategory, onCategoryChange }) => {
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [categoryOpen, setCategoryOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
@@ -45,6 +64,7 @@ const Header = () => {
   };
 
   const isActive = (path) => location.pathname.startsWith(path);
+  const isFilmsPage = location.pathname === "/films" || location.pathname.startsWith("/films");
 
   return (
     <>
@@ -87,6 +107,47 @@ const Header = () => {
                 {item.name}
               </Link>
             ))}
+
+            {/* Categories Dropdown - Only show on Films page */}
+            {isFilmsPage && onCategoryChange && (
+              <DropdownMenu open={categoryOpen} onOpenChange={setCategoryOpen}>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    data-testid="categories-dropdown"
+                    variant="ghost"
+                    className="px-5 py-2 text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 rounded-lg flex items-center gap-1.5"
+                  >
+                    Categories
+                    <ChevronDown className={`w-4 h-4 transition-transform ${categoryOpen ? "rotate-180" : ""}`} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="start"
+                  className="w-56 bg-[#0a0a0a]/98 backdrop-blur-xl border-white/10 rounded-xl p-2 max-h-[70vh] overflow-y-auto"
+                >
+                  {CATEGORIES.map((category) => (
+                    <DropdownMenuItem
+                      key={category}
+                      data-testid={`category-${category.toLowerCase().replace(/\s+/g, '-')}`}
+                      onClick={() => {
+                        onCategoryChange(category);
+                        setCategoryOpen(false);
+                      }}
+                      className={`cursor-pointer rounded-lg px-3 py-2.5 text-sm ${
+                        selectedCategory === category
+                          ? "bg-white/10 text-white"
+                          : "text-slate-400 hover:text-white hover:bg-white/5"
+                      }`}
+                    >
+                      {category}
+                      {selectedCategory === category && (
+                        <ChevronRight className="w-4 h-4 ml-auto" />
+                      )}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
           </nav>
 
           {/* Right Side */}
@@ -209,6 +270,32 @@ const Header = () => {
                     {item.name}
                   </Link>
                 ))}
+                
+                {/* Mobile Categories */}
+                {isFilmsPage && onCategoryChange && (
+                  <div className="pt-3 border-t border-white/5 mt-3">
+                    <p className="px-4 py-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">Categories</p>
+                    <div className="max-h-48 overflow-y-auto">
+                      {CATEGORIES.slice(0, 8).map((category) => (
+                        <button
+                          key={category}
+                          onClick={() => {
+                            onCategoryChange(category);
+                            setMobileMenuOpen(false);
+                          }}
+                          className={`w-full text-left px-4 py-2.5 text-sm rounded-lg ${
+                            selectedCategory === category
+                              ? "text-white bg-white/10"
+                              : "text-slate-400 hover:text-white hover:bg-white/5"
+                          }`}
+                        >
+                          {category}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {!user && (
                   <div className="pt-3 border-t border-white/5 mt-3 space-y-2">
                     <Link
