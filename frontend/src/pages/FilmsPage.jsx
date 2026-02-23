@@ -152,12 +152,12 @@ const FilmsPage = () => {
   );
 };
 
-// Hero Section Component - 2/3 screen height
+// Hero Section Component - Almost full screen height
 const HeroSection = ({ film, isInWatchlist, onWatchlistToggle }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
 
   return (
-    <section className="relative h-[66vh] min-h-[500px] overflow-hidden">
+    <section className="relative h-[90vh] min-h-[600px] overflow-hidden">
       {/* Background Image */}
       <div className="absolute inset-0">
         {!imageLoaded && (
