@@ -297,16 +297,16 @@ const CategoryRow = ({ title, films, showRank, watchlist, onWatchlistToggle, del
 
   return (
     <motion.div 
-      className="mb-8 group/row"
+      className="mb-12 group/row"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay }}
     >
       {/* Row Title */}
-      <div className="px-8 md:px-12 lg:px-16 mb-3">
-        <h2 className="text-lg md:text-xl font-semibold text-white flex items-center gap-2">
+      <div className="px-8 md:px-12 lg:px-16 mb-5">
+        <h2 className="text-xl md:text-2xl font-bold text-white flex items-center gap-2">
           {title}
-          <ChevronRight className="w-5 h-5 text-slate-500 opacity-0 group-hover/row:opacity-100 transition-opacity" />
+          <ChevronRight className="w-6 h-6 text-slate-500 opacity-0 group-hover/row:opacity-100 transition-opacity" />
         </h2>
       </div>
 
@@ -316,10 +316,10 @@ const CategoryRow = ({ title, films, showRank, watchlist, onWatchlistToggle, del
         {canScrollLeft && (
           <button
             onClick={() => scroll("left")}
-            className="absolute left-0 top-0 bottom-0 z-20 w-12 md:w-16 flex items-center justify-center bg-gradient-to-r from-[#020204] to-transparent opacity-0 group-hover/carousel:opacity-100 transition-opacity"
+            className="absolute left-0 top-0 bottom-0 z-20 w-16 md:w-20 flex items-center justify-center bg-gradient-to-r from-[#020204] to-transparent opacity-0 group-hover/carousel:opacity-100 transition-opacity"
           >
-            <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center hover:bg-white/20 transition-colors">
-              <ChevronLeft className="w-6 h-6 text-white" />
+            <div className="w-14 h-14 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center hover:bg-white/20 transition-colors">
+              <ChevronLeft className="w-8 h-8 text-white" />
             </div>
           </button>
         )}
@@ -328,18 +328,18 @@ const CategoryRow = ({ title, films, showRank, watchlist, onWatchlistToggle, del
         {canScrollRight && (
           <button
             onClick={() => scroll("right")}
-            className="absolute right-0 top-0 bottom-0 z-20 w-12 md:w-16 flex items-center justify-center bg-gradient-to-l from-[#020204] to-transparent opacity-0 group-hover/carousel:opacity-100 transition-opacity"
+            className="absolute right-0 top-0 bottom-0 z-20 w-16 md:w-20 flex items-center justify-center bg-gradient-to-l from-[#020204] to-transparent opacity-0 group-hover/carousel:opacity-100 transition-opacity"
           >
-            <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center hover:bg-white/20 transition-colors">
-              <ChevronRight className="w-6 h-6 text-white" />
+            <div className="w-14 h-14 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center hover:bg-white/20 transition-colors">
+              <ChevronRight className="w-8 h-8 text-white" />
             </div>
           </button>
         )}
 
-        {/* Scrollable Container */}
+        {/* Scrollable Container - increased gap */}
         <div
           ref={scrollRef}
-          className="flex gap-3 overflow-x-auto scrollbar-hide px-8 md:px-12 lg:px-16 pb-4"
+          className="flex gap-6 overflow-x-auto scrollbar-hide px-8 md:px-12 lg:px-16 pb-6"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {films.slice(0, 10).map((film, index) => (
