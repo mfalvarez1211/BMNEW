@@ -1,0 +1,184 @@
+{
+  "total": 25,
+  "passed": 25,
+  "failed": 0,
+  "success_rate": 100.0,
+  "failed_test_names": [],
+  "detailed_results": [
+    {
+      "test": "API Health Check",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:37.628995"
+    },
+    {
+      "test": "Database Seeding",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:37.684577"
+    },
+    {
+      "test": "User Registration",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:37.988333"
+    },
+    {
+      "test": "Get User Profile",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:38.035386"
+    },
+    {
+      "test": "Get All Films",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:38.079357"
+    },
+    {
+      "test": "Get Featured Film",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:38.127328"
+    },
+    {
+      "test": "Get Specific Film",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:38.174538"
+    },
+    {
+      "test": "Get Similar Films",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:38.223526"
+    },
+    {
+      "test": "Get Film Categories",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:38.270749"
+    },
+    {
+      "test": "Get All Trailers",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:38.321353"
+    },
+    {
+      "test": "Get Featured Trailer",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:38.367158"
+    },
+    {
+      "test": "Get Specific Trailer",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:38.413212"
+    },
+    {
+      "test": "Get Trailer Categories",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:38.458936"
+    },
+    {
+      "test": "Get All Screenplays (Public)",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:38.506249"
+    },
+    {
+      "test": "Get Specific Screenplay",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:38.565766"
+    },
+    {
+      "test": "General Search",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:38.617371"
+    },
+    {
+      "test": "Search Films",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:38.667843"
+    },
+    {
+      "test": "Search Trailers",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:38.719392"
+    },
+    {
+      "test": "Search Screenplays",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:38.765116"
+    },
+    {
+      "test": "Screenplay Submission",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:38.811765"
+    },
+    {
+      "test": "Add to Watchlist",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:38.921917"
+    },
+    {
+      "test": "Get Watchlist",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:38.968888"
+    },
+    {
+      "test": "Remove from Watchlist",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:39.022399"
+    },
+    {
+      "test": "Producer Access Request",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:39.087456"
+    },
+    {
+      "test": "Screenplay Inquiry",
+      "success": true,
+      "response_code": 200,
+      "error": "",
+      "timestamp": "2026-02-23T08:36:39.206458"
+    }
+  ]
+}
