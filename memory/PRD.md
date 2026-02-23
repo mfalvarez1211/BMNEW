@@ -3,17 +3,17 @@
 ## Original Problem Statement
 Netflix-Style VOD + Industry Acquisition Platform for Block Moon Studio with:
 - Header containing ONLY 3 navigation items: Films, Trailers, Screenplays
-- Dark cinematic theme with moonlight glow accent
-- Films page: VOD streaming interface with hero + Netflix-style carousels
-- Trailers page: Discovery hub for upcoming and proof-of-concept content
-- Screenplays page: Professional acquisition marketplace for writers and producers
+- **Prominent Sign In/Sign Up buttons** visible in header (not hidden)
+- **Featured Trailer Carousel** showing TOP 3 trailers on home page
+- Dark cinematic theme with **gold/amber** accent colors
+- More creative and elegant design
 
 ## User Choices
 - Authentication: JWT-based custom auth
 - Video Hosting: Mock/placeholder URLs
 - File Storage: Mock file system
 - Admin Panel: No (seed with sample data only)
-- Theme: Dark cinematic with moonlight glow accent
+- Theme: Dark cinematic with gold/amber accents (more creative/elegant)
 
 ## User Personas
 1. **Viewer** - Film enthusiasts browsing and watching content
@@ -44,13 +44,12 @@ Netflix-Style VOD + Industry Acquisition Platform for Block Moon Studio with:
 - Search functionality
 - Database seeding with sample data
 
-### Frontend (React)
-- Header with 3-tab navigation + search/account icons
-- Films page with hero + Netflix-style carousels
+### Frontend (React) - V2 Creative Redesign
+- **Header**: Gold accent pill-shaped tabs, prominent "Sign In" + "Sign Up Free" buttons
+- **Films page**: Featured Trailer Carousel (3 trailers with auto-rotate), "Now Streaming" section, Netflix-style film carousels
 - Trailers page with featured hero + category grids
 - Screenplays marketplace with filters
-- Film/Trailer/Screenplay detail pages
-- Auth pages (login/register)
+- **Auth pages**: Elegant glassmorphism design with mode toggle
 - Profile page with watchlist
 - Search page with multi-content results
 - Footer with platform links
@@ -58,9 +57,9 @@ Netflix-Style VOD + Industry Acquisition Platform for Block Moon Studio with:
 ### Design System
 - Playfair Display (headings) + DM Sans (body) typography
 - Dark theme: #020204 background, #0A0A0C surface
-- Moonlight glow accents
+- **Gold/amber accent colors** (amber-400 to yellow-500 gradient)
 - Glassmorphism effects
-- Smooth hover animations
+- Smooth hover animations + page transitions
 
 ## Prioritized Backlog
 
