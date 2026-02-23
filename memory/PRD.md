@@ -44,27 +44,37 @@ Netflix-Style VOD + Industry Acquisition Platform for Block Moon Studio with:
 - Search functionality
 - Database seeding with sample data
 
-### Frontend (React) - V3 Modern Conversion-Focused Design
-- **Header**: "Start Free Trial" gradient button + "Sign In" link + 3 tabs (Films, Trailers, Screenplays)
+## What's Been Implemented (Jan 23, 2026)
+
+### Backend (FastAPI)
+- User authentication (register, login, JWT tokens)
+- Films API (CRUD, featured, categories, similar)
+- Trailers API (CRUD, featured, categories)
+- Screenplays API (CRUD, submit, inquiries, access control)
+- Watchlist management
+- Producer access requests
+- Search functionality
+- Database seeding with sample data
+
+### Frontend (React) - V4 VOD-Focused Design
 - **Films page**: 
-  - Full-screen trailer carousel with thumbnails and auto-rotate
-  - Social proof bar (500+ Premium Films, 50K+ Active Users, 4.9 Rating)
-  - Editor's Pick featured film section
-  - CTA banner for non-logged users
-  - Netflix-style film carousels
-- **Auth pages**: Split-screen layout with benefits checklist, "Start Free Trial" CTA
+  - LEFT SIDEBAR with genre navigation menu
+  - LARGE film grid (2x bigger cards) with poster, title, year, duration, genres
+  - Featured trailer carousel at top (3 trailers)
+  - Grid layout (not Netflix carousel style)
+- **Header**: Clean with Films/Trailers/Screenplays tabs + "Start Free Trial" button
 - Trailers page with featured hero + category grids
 - Screenplays marketplace with filters
+- Auth pages with benefits checklist
 - Profile page with watchlist
 - Search page with multi-content results
 
-### Design System - Modern & Engaging
-- Bold typography for impact
-- Dark theme: #030303 background
-- **Rose/Pink/Purple gradient accents** (rose-500 to purple-600)
-- Glassmorphism effects with backdrop blur
-- Smooth hover animations + page transitions
-- Conversion-focused CTAs with glowing effects
+### Design System - Film-Focused VOD
+- Dark cinema theme: #020204 background
+- Clean white accent colors
+- Large film posters as main focus
+- Genre sidebar navigation
+- Minimal, professional UI
 
 ## Prioritized Backlog
 
