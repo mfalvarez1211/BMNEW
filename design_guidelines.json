@@ -1,0 +1,152 @@
+{
+  "brand_identity": {
+    "name": "Block Moon Studio",
+    "ethos": "Where Cinema Meets Acquisition. A dark, premium void for storytellers and producers.",
+    "emotional_tone": "Cinematic, Professional, Exclusive, Immersive, Mystery",
+    "persona": "E1 - The Anti-AI Designer"
+  },
+  "typography": {
+    "font_family": {
+      "headings": "Playfair Display, serif",
+      "body": "DM Sans, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "scale": {
+      "h1": "text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-none",
+      "h2": "text-4xl md:text-5xl font-semibold tracking-tight",
+      "h3": "text-2xl md:text-3xl font-medium",
+      "body": "text-base md:text-lg leading-relaxed text-slate-300",
+      "caption": "text-sm text-slate-500 uppercase tracking-widest"
+    }
+  },
+  "colors": {
+    "background": {
+      "default": "#020204",
+      "paper": "#0A0A0C",
+      "surface": "#121214"
+    },
+    "text": {
+      "primary": "#F8FAFC",
+      "secondary": "#94A3B8",
+      "muted": "#475569"
+    },
+    "accent": {
+      "primary": "#E2E8F0",
+      "glow": "rgba(226, 232, 240, 0.5)",
+      "highlight": "#3B82F6",
+      "error": "#EF4444",
+      "success": "#10B981"
+    },
+    "gradients": {
+      "hero_overlay": "linear-gradient(to top, #020204 10%, transparent 100%)",
+      "glass": "linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)"
+    }
+  },
+  "visual_enhancers": {
+    "glassmorphism": {
+      "default": "bg-black/40 backdrop-blur-xl border border-white/10",
+      "heavy": "bg-black/60 backdrop-blur-2xl border border-white/5 shadow-2xl"
+    },
+    "borders": {
+      "subtle": "border border-white/5",
+      "active": "border border-slate-400/30"
+    },
+    "shadows": {
+      "glow": "0 0 20px -5px rgba(226, 232, 240, 0.15)",
+      "card": "0 10px 30px -10px rgba(0, 0, 0, 0.5)"
+    },
+    "radius": {
+      "default": "rounded-lg",
+      "card": "rounded-xl",
+      "pill": "rounded-full"
+    }
+  },
+  "layout_strategies": {
+    "header": {
+      "structure": "flex items-center justify-between px-8 py-4 fixed top-0 w-full z-50 transition-all duration-300",
+      "style": "bg-gradient-to-b from-black/80 to-transparent backdrop-blur-sm",
+      "nav_items": ["Films", "Trailers", "Screenplays"],
+      "logo_position": "left",
+      "icons_position": "right"
+    },
+    "grids": {
+      "netflix_rail": "flex gap-4 overflow-x-auto pb-8 snap-x scrollbar-hide px-8",
+      "bento_grid": "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 px-8",
+      "screenplay_list": "grid grid-cols-1 gap-4 px-8 max-w-7xl mx-auto"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-slate-100 text-black hover:bg-white px-8 py-3 rounded-md font-medium transition-all shadow-[0_0_15px_rgba(255,255,255,0.3)] hover:shadow-[0_0_25px_rgba(255,255,255,0.5)]",
+      "secondary": "bg-white/10 text-white hover:bg-white/20 px-6 py-3 rounded-md backdrop-blur-md transition-all border border-white/10",
+      "ghost": "text-slate-400 hover:text-white transition-colors"
+    },
+    "cards": {
+      "film_poster": "relative aspect-[2/3] rounded-md overflow-hidden group cursor-pointer border border-white/5 hover:border-white/20 transition-all hover:scale-105",
+      "screenplay_card": "bg-white/5 p-6 rounded-lg border border-white/5 hover:border-white/10 transition-all hover:bg-white/[0.07] group relative overflow-hidden"
+    },
+    "inputs": {
+      "search": "bg-black/50 border border-white/10 text-white rounded-full px-4 py-2 focus:ring-1 focus:ring-slate-500 focus:border-slate-500 w-64 transition-all"
+    }
+  },
+  "image_urls": {
+    "hero_backgrounds": [
+      {
+        "url": "https://images.unsplash.com/photo-1707391566232-e92263a08b6c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MTN8MHwxfHNlYXJjaHwxfHxjaW5lbWF0aWMlMjBmaWxtJTIwc3RpbGwlMjBzY2ktZmklMjBkcmFtYXxlbnwwfHx8fDE3NzE4MzUwODl8MA&ixlib=rb-4.1.0&q=85",
+        "desc": "Snowy field cinematic - Hero Banner"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1697564264886-3208e56eb4bf?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MTN8MHwxfHNlYXJjaHwzfHxjaW5lbWF0aWMlMjBmaWxtJTIwc3RpbGwlMjBzY2ktZmklMjBkcmFtYXxlbnwwfHx8fDE3NzE4MzUwODl8MA&ixlib=rb-4.1.0&q=85",
+        "desc": "Stage crowd cinematic - Feature Spotlight"
+      }
+    ],
+    "posters": [
+      {
+        "url": "https://images.pexels.com/photos/3137890/pexels-photo-3137890.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "desc": "Cinema hallway - Movie Poster Placeholder 1"
+      },
+      {
+        "url": "https://images.pexels.com/photos/7900589/pexels-photo-7900589.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "desc": "Sci-fi characters - Movie Poster Placeholder 2"
+      }
+    ],
+    "textures": [
+      {
+        "url": "https://images.unsplash.com/photo-1770795263316-f302a878ee64?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzh8MHwxfHNlYXJjaHw0fHxhYnN0cmFjdCUyMGRhcmslMjB0ZXh0dXJlJTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3NzE4MzUwOTJ8MA&ixlib=rb-4.1.0&q=85",
+        "desc": "Dark texture - Background Overlay"
+      }
+    ],
+    "avatars": [
+      {
+        "url": "https://images.pexels.com/photos/30004324/pexels-photo-30004324.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "desc": "Professional woman - Producer Profile"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1672685667592-0392f458f46f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzN8MHwxfHNlYXJjaHwzfHxwcm9mZXNzaW9uYWwlMjBoZWFkc2hvdCUyMHBvcnRyYWl0fGVufDB8fHx8MTc3MTc2MDA2MXww&ixlib=rb-4.1.0&q=85",
+        "desc": "Man in hoodie - Writer Profile"
+      }
+    ]
+  },
+  "motion": {
+    "transitions": "transition-all duration-300 ease-out",
+    "hover_effects": "hover:scale-105 hover:shadow-xl",
+    "page_transition": "animate-in fade-in zoom-in-95 duration-500"
+  },
+  "instructions_to_main_agent": {
+    "step_1": "Install 'lucide-react', 'framer-motion', 'clsx', 'tailwind-merge'.",
+    "step_2": "Configure 'tailwind.config.js' with the colors and fonts provided above. Add custom animations.",
+    "step_3": "Build the 'Header' first. It must be sticky, minimal, and use the 'glassmorphism' style. Tabs: Films, Trailers, Screenplays.",
+    "step_4": "Implement 'Films' page (Home). Use the 'hero_backgrounds' for the main banner. Implement 'netflix_rail' for categories.",
+    "step_5": "Implement 'Screenplays' page. This is a Marketplace. Use 'screenplay_card' style. It should look like a high-end data dashboard, not a movie site.",
+    "step_6": "Implement 'Trailers' page. Use a grid layout with video hover states.",
+    "general": "Do not ask questions. If a detail is missing, decide based on the 'Cinematic/Premium' ethos. Use mock data for movies and screenplays."
+  },
+  "UNIVERSAL_GUIDELINES": [
+    "Always use 'data-testid' on interactive elements.",
+    "Never use pure black (#000000) for backgrounds unless it's a video player overlay. Use #020204.",
+    "Text should never be pure white (#FFFFFF) on large paragraphs. Use #E2E8F0 or #CBD5E1.",
+    "Use 'gap-8' or 'gap-12' for section spacing. Do not crowd the UI.",
+    "Interactive elements must have a 'focus-visible' ring for accessibility.",
+    "Images must have 'alt' tags."
+  ]
+}
