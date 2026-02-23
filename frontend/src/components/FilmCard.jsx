@@ -101,14 +101,16 @@ const FilmCard = ({ film, inWatchlist = false, onWatchlistChange }) => {
                 <Plus className="w-5 h-5 text-white" />
               )}
             </button>
-            <Link
-              to={`/films/${film.id}`}
+            <button
               data-testid={`info-button-${film.id}`}
               className="w-10 h-10 rounded-full bg-white/20 border border-white/40 flex items-center justify-center hover:bg-white/30 transition-colors"
-              onClick={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
             >
               <Info className="w-5 h-5 text-white" />
-            </Link>
+            </button>
           </div>
           <h3 className="font-body font-semibold text-white text-sm line-clamp-1">
             {film.title}
