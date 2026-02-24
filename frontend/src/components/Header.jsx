@@ -62,7 +62,7 @@ const Header = () => {
             : "bg-[#020204]"
         }`}
       >
-        <div className="max-w-[2000px] mx-auto px-6 h-20 flex items-center justify-between">
+        <div className="max-w-[2000px] mx-auto px-8 md:px-12 h-20 flex items-center justify-between">
           {/* Logo */}
           <Link
             to="/films"
