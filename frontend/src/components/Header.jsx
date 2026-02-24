@@ -182,7 +182,7 @@ const Header = () => {
               size="icon"
               data-testid="mobile-menu-button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden text-slate-400 hover:text-white hover:bg-white/10 rounded-lg"
+              className="md:hidden text-slate-400 hover:text-[#C9A961] hover:bg-[#C9A961]/10 rounded-lg"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </Button>
@@ -196,7 +196,7 @@ const Header = () => {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="md:hidden bg-[#0a0a0a] border-t border-white/5"
+              className="md:hidden bg-[#0a0a0a] border-t border-[#C9A961]/10"
             >
               <nav className="px-4 py-4 space-y-1">
                 {navItems.map((item) => (
@@ -207,8 +207,8 @@ const Header = () => {
                     onClick={() => setMobileMenuOpen(false)}
                     className={`block px-4 py-3 text-base font-medium rounded-lg ${
                       isActive(item.path)
-                        ? "text-white bg-white/10"
-                        : "text-slate-400 hover:text-white hover:bg-white/5"
+                        ? "text-[#C9A961] bg-[#C9A961]/10"
+                        : "text-slate-400 hover:text-[#C9A961] hover:bg-[#C9A961]/5"
                     }`}
                   >
                     {item.name}
@@ -216,18 +216,18 @@ const Header = () => {
                 ))}
 
                 {!user && (
-                  <div className="pt-3 border-t border-white/5 mt-3 space-y-2">
+                  <div className="pt-3 border-t border-[#C9A961]/10 mt-3 space-y-2">
                     <Link
                       to="/auth"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="block px-4 py-3 text-slate-400 hover:text-white rounded-lg"
+                      className="block px-4 py-3 text-slate-400 hover:text-[#C9A961] rounded-lg"
                     >
                       Sign In
                     </Link>
                     <Link
                       to="/auth?mode=register"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="block px-4 py-3 bg-white text-black font-semibold rounded-lg text-center"
+                      className="block px-4 py-3 bg-[#C9A961] text-black font-semibold rounded-lg text-center"
                     >
                       Start Free Trial
                     </Link>
