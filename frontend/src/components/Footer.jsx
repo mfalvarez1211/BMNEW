@@ -97,16 +97,40 @@ const Footer = () => {
             </h4>
             <ul className="space-y-2">
               <li>
-                <span className="text-sm text-slate-500">About Block Moon</span>
+                <Link
+                  to="/about"
+                  data-testid="footer-about"
+                  className="text-sm text-slate-500 hover:text-[#C9A961] transition-colors"
+                >
+                  About Block Moon
+                </Link>
               </li>
               <li>
-                <span className="text-sm text-slate-500">Contact</span>
+                <Link
+                  to="/contact"
+                  data-testid="footer-contact"
+                  className="text-sm text-slate-500 hover:text-[#C9A961] transition-colors"
+                >
+                  Contact
+                </Link>
               </li>
               <li>
-                <span className="text-sm text-slate-500">Terms of Service</span>
+                <Link
+                  to="/terms"
+                  data-testid="footer-terms"
+                  className="text-sm text-slate-500 hover:text-[#C9A961] transition-colors"
+                >
+                  Terms of Service
+                </Link>
               </li>
               <li>
-                <span className="text-sm text-slate-500">Privacy Policy</span>
+                <Link
+                  to="/privacy"
+                  data-testid="footer-privacy"
+                  className="text-sm text-slate-500 hover:text-[#C9A961] transition-colors"
+                >
+                  Privacy Policy
+                </Link>
               </li>
             </ul>
           </div>
