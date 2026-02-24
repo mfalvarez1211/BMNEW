@@ -258,7 +258,7 @@ const Header = () => {
             >
               <form onSubmit={handleSearch}>
                 <div className="relative">
-                  <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
+                  <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#C9A961]/50" />
                   <input
                     type="text"
                     data-testid="search-input"
@@ -266,7 +266,7 @@ const Header = () => {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search films, trailers, screenplays..."
                     autoFocus
-                    className="w-full bg-[#111] border border-white/10 rounded-xl pl-14 pr-5 py-4 text-lg text-white placeholder-slate-600 focus:outline-none focus:border-white/30 transition-colors"
+                    className="w-full bg-[#111] border border-[#C9A961]/20 rounded-xl pl-14 pr-5 py-4 text-lg text-white placeholder-slate-600 focus:outline-none focus:border-[#C9A961]/50 transition-colors"
                   />
                 </div>
               </form>
