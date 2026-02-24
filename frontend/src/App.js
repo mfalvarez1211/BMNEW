@@ -117,14 +117,14 @@ function App() {
           <Routes>
             <Route path="/" element={<Navigate to="/films" replace />} />
             <Route path="/films" element={<FilmsPage />} />
-            <Route path="/films/:id" element={<><Header /><main className="pt-16"><FilmDetailPage /></main></>} />
-            <Route path="/trailers" element={<><Header /><main className="pt-16"><TrailersPage /></main></>} />
-            <Route path="/trailers/:id" element={<><Header /><main className="pt-16"><TrailerDetailPage /></main></>} />
-            <Route path="/screenplays" element={<><Header /><main className="pt-16"><ScreenplaysPage /></main></>} />
-            <Route path="/screenplays/:id" element={<><Header /><main className="pt-16"><ScreenplayDetailPage /></main></>} />
-            <Route path="/auth" element={<><Header /><main className="pt-16"><AuthPage /></main></>} />
-            <Route path="/profile" element={<><Header /><main className="pt-16"><ProfilePage /></main></>} />
-            <Route path="/search" element={<><Header /><main className="pt-16"><SearchPage /></main></>} />
+            <Route path="/films/:id" element={<><Header /><main className="pt-20"><FilmDetailPage /></main></>} />
+            <Route path="/trailers" element={<><Header /><main className="pt-20"><TrailersPage /></main></>} />
+            <Route path="/trailers/:id" element={<><Header /><main className="pt-20"><TrailerDetailPage /></main></>} />
+            <Route path="/screenplays" element={<><Header /><main className="pt-20"><ScreenplaysPage /></main></>} />
+            <Route path="/screenplays/:id" element={<><Header /><main className="pt-20"><ScreenplayDetailPage /></main></>} />
+            <Route path="/auth" element={<><Header /><main className="pt-20"><AuthPage /></main></>} />
+            <Route path="/profile" element={<><Header /><main className="pt-20"><ProfilePage /></main></>} />
+            <Route path="/search" element={<><Header /><main className="pt-20"><SearchPage /></main></>} />
           </Routes>
           <Footer />
           <Toaster position="bottom-right" theme="dark" />
