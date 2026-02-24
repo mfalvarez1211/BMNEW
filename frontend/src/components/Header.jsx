@@ -113,9 +113,9 @@ const Header = () => {
                   <Button
                     variant="ghost"
                     data-testid="account-button"
-                    className="flex items-center gap-2 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg px-3"
+                    className="flex items-center gap-2 text-slate-300 hover:text-[#C9A961] hover:bg-[#C9A961]/10 rounded-lg px-3"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white font-semibold text-sm border border-white/10">
+                    <div className="w-8 h-8 rounded-lg bg-[#C9A961]/20 flex items-center justify-center text-[#C9A961] font-semibold text-sm border border-[#C9A961]/30">
                       {user.name?.charAt(0).toUpperCase()}
                     </div>
                     <span className="hidden lg:block text-sm">{user.name}</span>
@@ -123,27 +123,27 @@ const Header = () => {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
-                  className="w-56 bg-[#0a0a0a]/98 backdrop-blur-xl border-white/10 rounded-xl"
+                  className="w-56 bg-[#0a0a0a]/98 backdrop-blur-xl border-[#C9A961]/20 rounded-xl"
                 >
-                  <div className="px-3 py-3 border-b border-white/5">
-                    <p className="text-sm font-medium text-white">{user.name}</p>
+                  <div className="px-3 py-3 border-b border-[#C9A961]/10">
+                    <p className="text-sm font-medium text-[#C9A961]">{user.name}</p>
                     <p className="text-xs text-slate-500">{user.email}</p>
                   </div>
                   <DropdownMenuItem
                     data-testid="profile-menu-item"
                     onClick={() => navigate("/profile")}
-                    className="cursor-pointer text-slate-300 hover:text-white focus:text-white focus:bg-white/5 rounded-lg m-1"
+                    className="cursor-pointer text-slate-300 hover:text-[#C9A961] focus:text-[#C9A961] focus:bg-[#C9A961]/5 rounded-lg m-1"
                   >
                     Profile
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     data-testid="watchlist-menu-item"
                     onClick={() => navigate("/profile?tab=watchlist")}
-                    className="cursor-pointer text-slate-300 hover:text-white focus:text-white focus:bg-white/5 rounded-lg m-1"
+                    className="cursor-pointer text-slate-300 hover:text-[#C9A961] focus:text-[#C9A961] focus:bg-[#C9A961]/5 rounded-lg m-1"
                   >
                     My Watchlist
                   </DropdownMenuItem>
-                  <DropdownMenuSeparator className="bg-white/5" />
+                  <DropdownMenuSeparator className="bg-[#C9A961]/10" />
                   <DropdownMenuItem
                     data-testid="logout-menu-item"
                     onClick={logout}
@@ -159,7 +159,7 @@ const Header = () => {
                   <Button
                     data-testid="header-signin-btn"
                     variant="ghost"
-                    className="text-slate-400 hover:text-white hover:bg-white/10 rounded-lg px-4 hidden sm:flex text-sm"
+                    className="text-slate-400 hover:text-[#C9A961] hover:bg-[#C9A961]/10 rounded-lg px-4 hidden sm:flex text-sm"
                   >
                     Sign In
                   </Button>
@@ -167,7 +167,7 @@ const Header = () => {
                 <Link to="/auth?mode=register">
                   <Button
                     data-testid="header-trial-btn"
-                    className="bg-white text-black hover:bg-slate-100 rounded-lg px-5 py-2 font-semibold text-sm flex items-center gap-1.5"
+                    className="bg-[#C9A961] text-black hover:bg-[#D4B872] rounded-lg px-5 py-2 font-semibold text-sm flex items-center gap-1.5"
                   >
                     Start Free Trial
                     <ChevronRight className="w-4 h-4" />
