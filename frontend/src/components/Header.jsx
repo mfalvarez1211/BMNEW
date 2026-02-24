@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Search, User, Menu, X, Film, ChevronRight } from "lucide-react";
+import { Search, User, Menu, X, ChevronRight } from "lucide-react";
 import { useAuth } from "@/App";
 import {
   DropdownMenu,
@@ -11,6 +11,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
+
+// Logo URL
+const LOGO_URL = "https://customer-assets.emergentagent.com/job_f76df559-b1c1-4d2d-a245-384b0be5cf2a/artifacts/l39ivz8k_MAIN%20LOGO_3%40300x.png";
+
+// Gold color from logo palette
+const GOLD_COLOR = "#C9A961";
 
 const Header = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -52,7 +58,7 @@ const Header = () => {
         data-testid="main-header"
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled
-            ? "bg-[#020204]/98 backdrop-blur-xl border-b border-white/5"
+            ? "bg-[#020204]/98 backdrop-blur-xl border-b border-[#C9A961]/10"
             : "bg-[#020204]"
         }`}
       >
@@ -63,12 +69,11 @@ const Header = () => {
             data-testid="logo-link"
             className="flex items-center gap-3 group"
           >
-            <div className="w-9 h-9 rounded-lg bg-white flex items-center justify-center">
-              <Film className="w-5 h-5 text-[#020204]" />
-            </div>
-            <span className="font-bold text-lg text-white tracking-tight hidden sm:block">
-              Block Moon
-            </span>
+            <img 
+              src={LOGO_URL} 
+              alt="Block Moon Studio" 
+              className="h-10 w-auto object-contain"
+            />
           </Link>
 
           {/* Center Navigation */}
@@ -80,8 +85,8 @@ const Header = () => {
                 data-testid={`nav-${item.name.toLowerCase()}`}
                 className={`px-5 py-2 text-sm font-medium transition-colors rounded-lg ${
                   isActive(item.path)
-                    ? "text-white bg-white/10"
-                    : "text-slate-400 hover:text-white hover:bg-white/5"
+                    ? "text-[#C9A961] bg-[#C9A961]/10"
+                    : "text-slate-400 hover:text-[#C9A961] hover:bg-[#C9A961]/5"
                 }`}
               >
                 {item.name}
@@ -97,7 +102,7 @@ const Header = () => {
               size="icon"
               data-testid="search-button"
               onClick={() => setSearchOpen(true)}
-              className="text-slate-400 hover:text-white hover:bg-white/10 rounded-lg"
+              className="text-slate-400 hover:text-[#C9A961] hover:bg-[#C9A961]/10 rounded-lg"
             >
               <Search className="w-5 h-5" />
             </Button>
