@@ -72,7 +72,7 @@ const Header = () => {
             <img 
               src={LOGO_URL} 
               alt="Block Moon Studio" 
-              className="h-10 w-auto object-contain"
+              className="h-14 w-auto object-contain"
             />
           </Link>
 
