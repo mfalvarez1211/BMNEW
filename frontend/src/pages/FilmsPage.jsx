@@ -125,7 +125,7 @@ const FilmsPage = () => {
     <>
       <Header />
       
-      <div data-testid="films-page" className="min-h-screen bg-[#020204] pt-16">
+      <div data-testid="films-page" className="min-h-screen bg-[#020204] pt-20">
         {/* Hero Section - 2/3 of screen */}
         {featuredFilm && (
           <HeroSection 
