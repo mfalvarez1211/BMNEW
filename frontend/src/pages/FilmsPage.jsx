@@ -102,7 +102,7 @@ const FilmsPage = () => {
     return (
       <>
         <Header />
-        <div className="min-h-screen bg-[#020204] pt-16">
+        <div className="min-h-screen bg-[#020204] pt-20">
           <div className="h-[90vh] bg-[#0a0a0a] animate-pulse" />
           <div className="px-8 py-8 space-y-8">
             {[...Array(3)].map((_, i) => (
