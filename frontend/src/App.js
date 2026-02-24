@@ -129,6 +129,10 @@ function App() {
             <Route path="/auth" element={<><Header /><main className="pt-20"><AuthPage /></main></>} />
             <Route path="/profile" element={<><Header /><main className="pt-20"><ProfilePage /></main></>} />
             <Route path="/search" element={<><Header /><main className="pt-20"><SearchPage /></main></>} />
+            <Route path="/about" element={<><Header /><main className="pt-20"><AboutPage /></main></>} />
+            <Route path="/contact" element={<><Header /><main className="pt-20"><ContactPage /></main></>} />
+            <Route path="/terms" element={<><Header /><main className="pt-20"><TermsPage /></main></>} />
+            <Route path="/privacy" element={<><Header /><main className="pt-20"><PrivacyPage /></main></>} />
           </Routes>
           <Footer />
           <Toaster position="bottom-right" theme="dark" />
