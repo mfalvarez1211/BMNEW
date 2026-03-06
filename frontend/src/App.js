@@ -19,7 +19,6 @@ import AboutPage from "@/pages/AboutPage";
 import ContactPage from "@/pages/ContactPage";
 import TermsPage from "@/pages/TermsPage";
 import PrivacyPage from "@/pages/PrivacyPage";
-import SplashPage from "@/pages/SplashPage";
 import Footer from "@/components/Footer";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -120,7 +119,7 @@ function App() {
       <div className="App min-h-screen bg-[#020204]">
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<SplashPage />} />
+            <Route path="/" element={<Navigate to="/films" replace />} />
             <Route path="/films" element={<FilmsPage />} />
             <Route path="/films/:id" element={<><Header /><main className="pt-20"><FilmDetailPage /></main></>} />
             <Route path="/trailers" element={<><Header /><main className="pt-20"><TrailersPage /></main></>} />
@@ -135,6 +134,7 @@ function App() {
             <Route path="/terms" element={<><Header /><main className="pt-20"><TermsPage /></main></>} />
             <Route path="/privacy" element={<><Header /><main className="pt-20"><PrivacyPage /></main></>} />
           </Routes>
+          <Footer />
           <Toaster position="bottom-right" theme="dark" />
         </BrowserRouter>
       </div>
