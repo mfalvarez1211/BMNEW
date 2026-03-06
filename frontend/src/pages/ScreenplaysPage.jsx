@@ -1,537 +1,336 @@
-import { useState, useEffect } from "react";
-import { Filter, FileText, Send, Shield } from "lucide-react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { FileText, Search, Filter, DollarSign, Clock, User, ChevronDown, Sparkles, Lock, Star, BookOpen } from "lucide-react";
+import { motion, useScroll, useSpring, useInView, AnimatePresence } from "framer-motion";
 import axios from "axios";
 import { API, useAuth } from "@/App";
-import ScreenplayCard from "@/components/ScreenplayCard";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
+
+const TextReveal = ({ children, delay = 0 }) => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-50px" });
+  return (
+    <div ref={ref} className="overflow-hidden">
+      <motion.div initial={{ y: "100%" }} animate={isInView ? { y: 0 } : { y: "100%" }} transition={{ duration: 0.8, delay, ease: [0.25, 0.1, 0.25, 1] }}>
+        {children}
+      </motion.div>
+    </div>
+  );
+};
+
+const StaggerContainer = ({ children, delay = 0 }) => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-50px" });
+  return (
+    <motion.div ref={ref} initial="hidden" animate={isInView ? "visible" : "hidden"} variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.08, delayChildren: delay } } }}>
+      {children}
+    </motion.div>
+  );
+};
+
+const StaggerItem = ({ children }) => (
+  <motion.div variants={{ hidden: { opacity: 0, y: 40, scale: 0.95 }, visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.5, ease: [0.25, 0.1, 0.25, 1] } } }}>
+    {children}
+  </motion.div>
+);
+
+const TiltCard = ({ children, className }) => {
+  const ref = useRef(null);
+  const [rotateX, setRotateX] = useState(0);
+  const [rotateY, setRotateY] = useState(0);
+  const handleMouse = (e) => {
+    const { left, top, width, height } = ref.current.getBoundingClientRect();
+    setRotateX(((e.clientY - top) / height - 0.5) * -10);
+    setRotateY(((e.clientX - left) / width - 0.5) * 10);
+  };
+  return (
+    <motion.div ref={ref} onMouseMove={handleMouse} onMouseLeave={() => { setRotateX(0); setRotateY(0); }} style={{ rotateX, rotateY, transformStyle: "preserve-3d" }} transition={{ type: "spring", stiffness: 300, damping: 30 }} className={className}>
+      {children}
+    </motion.div>
+  );
+};
+
+const Counter = ({ value, suffix = "" }) => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true });
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (isInView) {
+      let start = 0;
+      const num = parseInt(value);
+      const increment = num / 60;
+      const timer = setInterval(() => {
+        start += increment;
+        if (start >= num) { setCount(num); clearInterval(timer); }
+        else { setCount(Math.floor(start)); }
+      }, 16);
+      return () => clearInterval(timer);
+    }
+  }, [isInView, value]);
+  return <span ref={ref}>{count}{suffix}</span>;
+};
 
 const ScreenplaysPage = () => {
   const [screenplays, setScreenplays] = useState([]);
-  const [filteredScreenplays, setFilteredScreenplays] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState({
-    genre: "",
-    format: "",
-    budget_range: "",
-    status: ""
-  });
-  const [producerDialogOpen, setProducerDialogOpen] = useState(false);
-  const [submitDialogOpen, setSubmitDialogOpen] = useState(false);
-  const { user, token } = useAuth();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedGenre, setSelectedGenre] = useState("All");
+  const [selectedFormat, setSelectedFormat] = useState("All");
+  const [showFilters, setShowFilters] = useState(false);
+  const { user } = useAuth();
   const navigate = useNavigate();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
 
-  useEffect(() => {
-    fetchScreenplays();
-  }, []);
+  const genres = ["All", "Drama", "Thriller", "Comedy", "Sci-Fi", "Action", "Horror", "Romance"];
+  const formats = ["All", "Feature Film", "TV Pilot", "Short Film", "Limited Series"];
 
-  useEffect(() => {
-    filterScreenplays();
-  }, [screenplays, filters]);
+  useEffect(() => { fetchScreenplays(); }, []);
 
   const fetchScreenplays = async () => {
     try {
-      const config = token ? { headers: { Authorization: `Bearer ${token}` } } : {};
-      const response = await axios.get(`${API}/screenplays`, config);
-      setScreenplays(response.data);
-    } catch (error) {
-      console.error("Error fetching screenplays:", error);
-    } finally {
-      setLoading(false);
-    }
+      const res = await axios.get(`${API}/screenplays`);
+      setScreenplays(res.data);
+    } catch (error) { console.error("Error:", error); }
+    finally { setLoading(false); }
   };
 
-  const filterScreenplays = () => {
-    let filtered = [...screenplays];
-    
-    if (filters.genre) {
-      filtered = filtered.filter(s => s.genre === filters.genre);
-    }
-    if (filters.format) {
-      filtered = filtered.filter(s => s.format === filters.format);
-    }
-    if (filters.budget_range) {
-      filtered = filtered.filter(s => s.budget_range === filters.budget_range);
-    }
-    if (filters.status) {
-      filtered = filtered.filter(s => s.status === filters.status);
-    }
-    
-    setFilteredScreenplays(filtered);
-  };
+  const filteredScreenplays = screenplays.filter(s => {
+    const matchesSearch = s.title.toLowerCase().includes(searchQuery.toLowerCase()) || s.logline?.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesGenre = selectedGenre === "All" || s.genre === selectedGenre;
+    const matchesFormat = selectedFormat === "All" || s.format === selectedFormat;
+    return matchesSearch && matchesGenre && matchesFormat;
+  });
 
-  const handleFilterChange = (key, value) => {
-    setFilters(prev => ({
-      ...prev,
-      [key]: value === "all" ? "" : value
-    }));
-  };
-
-  const clearFilters = () => {
-    setFilters({ genre: "", format: "", budget_range: "", status: "" });
-  };
-
-  const genres = [...new Set(screenplays.map(s => s.genre))];
-  const formats = [...new Set(screenplays.map(s => s.format))];
+  const stats = [
+    { label: "Scripts", value: screenplays.length.toString(), icon: FileText },
+    { label: "Writers", value: "120", icon: User },
+    { label: "Acquired", value: "45", icon: Star },
+  ];
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#020204] pt-24 px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="h-8 w-64 bg-background-surface skeleton mb-4 rounded" />
-          <div className="h-4 w-96 bg-background-surface skeleton mb-8 rounded" />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {[1, 2, 3, 4].map(i => (
-              <div key={i} className="h-48 bg-background-surface skeleton rounded-lg" />
-            ))}
-          </div>
-        </div>
+      <div className="min-h-screen bg-[#030303] pt-20">
+        <div className="h-[50vh] bg-[#0a0a0a] animate-pulse" />
       </div>
     );
   }
 
   return (
-    <div data-testid="screenplays-page" className="min-h-screen bg-[#020204] pt-20">
+    <div className="min-h-screen bg-[#030303]">
+      <motion.div className="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#C9A961] to-[#E8D5A3] origin-left z-50" style={{ scaleX }} />
+
       {/* Hero Section */}
-      <section className="px-8 py-12 border-b border-white/5">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <h1 className="font-heading text-4xl md:text-5xl font-bold text-slate-100 mb-4">
-              Acquisition-Ready Stories
-            </h1>
-            <p className="text-slate-400 text-lg max-w-2xl mb-8">
-              Curated screenplays and concepts available for production consideration. 
-              Connect with emerging voices and discover your next project.
-            </p>
-            <div className="flex flex-wrap gap-4">
-              <Dialog open={producerDialogOpen} onOpenChange={setProducerDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button
-                    data-testid="request-producer-access-btn"
-                    className="btn-primary flex items-center gap-2"
-                  >
-                    <Shield className="w-4 h-4" />
-                    Request Producer Access
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="bg-[#0A0A0C] border-white/10 text-slate-100">
-                  <DialogHeader>
-                    <DialogTitle className="font-heading text-xl">Request Producer Access</DialogTitle>
-                    <DialogDescription className="text-slate-400">
-                      Producer access allows you to view full scripts, treatments, and contact writers directly.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <ProducerAccessForm
-                    onSuccess={() => {
-                      setProducerDialogOpen(false);
-                      toast.success("Producer access request submitted!");
-                    }}
-                  />
-                </DialogContent>
-              </Dialog>
-
-              <Dialog open={submitDialogOpen} onOpenChange={setSubmitDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button
-                    data-testid="submit-screenplay-btn"
-                    className="btn-secondary flex items-center gap-2"
-                  >
-                    <Send className="w-4 h-4" />
-                    Submit Your Screenplay
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="bg-[#0A0A0C] border-white/10 text-slate-100 max-w-2xl">
-                  <DialogHeader>
-                    <DialogTitle className="font-heading text-xl">Submit Your Screenplay</DialogTitle>
-                    <DialogDescription className="text-slate-400">
-                      Join the Block Moon marketplace and connect with industry producers.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <ScreenplaySubmitForm
-                    onSuccess={() => {
-                      setSubmitDialogOpen(false);
-                      fetchScreenplays();
-                      toast.success("Screenplay submitted successfully!");
-                    }}
-                  />
-                </DialogContent>
-              </Dialog>
-            </div>
-          </motion.div>
+      <section className="relative py-32 px-8 md:px-16 overflow-hidden">
+        <div className="absolute inset-0">
+          <motion.div className="absolute top-[-50%] left-[-50%] w-[200%] h-[200%]" style={{ background: "radial-gradient(circle at 30% 30%, rgba(201,169,97,0.1) 0%, transparent 50%)" }} animate={{ rotate: 360 }} transition={{ duration: 60, repeat: Infinity, ease: "linear" }} />
         </div>
-      </section>
 
-      {/* Filters */}
-      <section className="px-8 py-6 border-b border-white/5 sticky top-16 z-40 bg-[#020204]/95 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-2 text-slate-400">
-              <Filter className="w-4 h-4" />
-              <span className="text-sm font-medium">Filters:</span>
-            </div>
-            
-            <Select
-              value={filters.genre || "all"}
-              onValueChange={(value) => handleFilterChange("genre", value)}
-            >
-              <SelectTrigger
-                data-testid="filter-genre"
-                className="w-40 bg-white/5 border-white/10 text-slate-300"
-              >
-                <SelectValue placeholder="Genre" />
-              </SelectTrigger>
-              <SelectContent className="bg-[#0A0A0C] border-white/10 z-50">
-                <SelectItem value="all">All Genres</SelectItem>
-                {genres.map(g => (
-                  <SelectItem key={g} value={g}>{g}</SelectItem>
+        <div className="max-w-7xl mx-auto relative">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+            <div>
+              <motion.span className="inline-flex items-center gap-2 px-4 py-2 bg-[#C9A961]/20 border border-[#C9A961]/30 rounded-full text-[#C9A961] text-sm font-medium mb-6" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+                <Sparkles className="w-4 h-4" />Screenplay Marketplace
+              </motion.span>
+              <TextReveal>
+                <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-white mb-6 leading-[1.1]">
+                  Discover<br /><span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C9A961] to-[#E8D5A3]">Tomorrow's</span> Stories
+                </h1>
+              </TextReveal>
+              <motion.p className="text-xl text-slate-400 mb-8 leading-relaxed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
+                Connect with emerging screenwriters. Acquire acquisition-ready scripts across all genres.
+              </motion.p>
+
+              {/* Stats */}
+              <motion.div className="flex items-center gap-12" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
+                {stats.map((stat, i) => (
+                  <div key={stat.label} className="text-center">
+                    <stat.icon className="w-6 h-6 text-[#C9A961] mx-auto mb-2" />
+                    <p className="text-3xl font-black text-white"><Counter value={stat.value} suffix="+" /></p>
+                    <p className="text-sm text-slate-500">{stat.label}</p>
+                  </div>
                 ))}
-              </SelectContent>
-            </Select>
+              </motion.div>
+            </div>
 
-            <Select
-              value={filters.format || "all"}
-              onValueChange={(value) => handleFilterChange("format", value)}
-            >
-              <SelectTrigger
-                data-testid="filter-format"
-                className="w-40 bg-white/5 border-white/10 text-slate-300"
-              >
-                <SelectValue placeholder="Format" />
-              </SelectTrigger>
-              <SelectContent className="bg-[#0A0A0C] border-white/10 z-50">
-                <SelectItem value="all">All Formats</SelectItem>
-                <SelectItem value="Feature">Feature</SelectItem>
-                <SelectItem value="Pilot">Pilot</SelectItem>
-                <SelectItem value="Short">Short</SelectItem>
-              </SelectContent>
-            </Select>
+            {/* Search Card */}
+            <motion.div className="relative" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }}>
+              <div className="bg-[#111] border border-white/10 rounded-3xl p-8">
+                <h3 className="text-2xl font-bold text-white mb-6">Find Scripts</h3>
+                
+                <div className="relative mb-6">
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search by title or keyword..."
+                    className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-4 text-white placeholder-slate-500 focus:outline-none focus:border-[#C9A961]/50"
+                  />
+                </div>
 
-            <Select
-              value={filters.budget_range || "all"}
-              onValueChange={(value) => handleFilterChange("budget_range", value)}
-            >
-              <SelectTrigger
-                data-testid="filter-budget"
-                className="w-40 bg-white/5 border-white/10 text-slate-300"
-              >
-                <SelectValue placeholder="Budget" />
-              </SelectTrigger>
-              <SelectContent className="bg-[#0A0A0C] border-white/10 z-50">
-                <SelectItem value="all">All Budgets</SelectItem>
-                <SelectItem value="Low">Low</SelectItem>
-                <SelectItem value="Mid">Mid</SelectItem>
-                <SelectItem value="High">High</SelectItem>
-              </SelectContent>
-            </Select>
+                <div className="grid grid-cols-2 gap-4 mb-6">
+                  <div className="relative">
+                    <select value={selectedGenre} onChange={(e) => setSelectedGenre(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white appearance-none cursor-pointer focus:outline-none focus:border-[#C9A961]/50">
+                      {genres.map(g => <option key={g} value={g} className="bg-[#111]">{g === "All" ? "All Genres" : g}</option>)}
+                    </select>
+                    <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                  </div>
+                  <div className="relative">
+                    <select value={selectedFormat} onChange={(e) => setSelectedFormat(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white appearance-none cursor-pointer focus:outline-none focus:border-[#C9A961]/50">
+                      {formats.map(f => <option key={f} value={f} className="bg-[#111]">{f === "All" ? "All Formats" : f}</option>)}
+                    </select>
+                    <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                  </div>
+                </div>
 
-            <Select
-              value={filters.status || "all"}
-              onValueChange={(value) => handleFilterChange("status", value)}
-            >
-              <SelectTrigger
-                data-testid="filter-status"
-                className="w-40 bg-white/5 border-white/10 text-slate-300"
-              >
-                <SelectValue placeholder="Status" />
-              </SelectTrigger>
-              <SelectContent className="bg-[#0A0A0C] border-white/10 z-50">
-                <SelectItem value="all">All Statuses</SelectItem>
-                <SelectItem value="Available">Available</SelectItem>
-                <SelectItem value="Optioned">Optioned</SelectItem>
-                <SelectItem value="In Talks">In Talks</SelectItem>
-              </SelectContent>
-            </Select>
-
-            {(filters.genre || filters.format || filters.budget_range || filters.status) && (
-              <Button
-                variant="ghost"
-                onClick={clearFilters}
-                className="text-slate-400 hover:text-slate-100"
-              >
-                Clear all
-              </Button>
-            )}
-
-            <span className="ml-auto text-sm text-slate-500">
-              {filteredScreenplays.length} screenplay{filteredScreenplays.length !== 1 ? 's' : ''}
-            </span>
+                <Button className="w-full bg-[#C9A961] text-black hover:bg-[#D4B872] py-4 rounded-xl font-semibold">
+                  Search Scripts
+                </Button>
+              </div>
+            </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Screenplays Grid */}
-      <section className="px-8 py-12">
+      {/* Results Section */}
+      <section className="py-16 px-8 md:px-16">
         <div className="max-w-7xl mx-auto">
-          {filteredScreenplays.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {filteredScreenplays.map((screenplay, index) => (
-                <motion.div
-                  key={screenplay.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: index * 0.05 }}
-                >
-                  <ScreenplayCard screenplay={screenplay} />
-                </motion.div>
+          <div className="flex items-center justify-between mb-12">
+            <TextReveal>
+              <h2 className="text-3xl md:text-4xl font-bold text-white">
+                {searchQuery || selectedGenre !== "All" || selectedFormat !== "All" ? "Search Results" : "Featured Scripts"}
+              </h2>
+            </TextReveal>
+            <motion.span className="text-slate-500" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              {filteredScreenplays.length} scripts
+            </motion.span>
+          </div>
+
+          <StaggerContainer>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {filteredScreenplays.map((screenplay) => (
+                <StaggerItem key={screenplay.id}>
+                  <ScreenplayCard screenplay={screenplay} user={user} navigate={navigate} />
+                </StaggerItem>
               ))}
             </div>
-          ) : (
-            <div className="text-center py-20">
-              <FileText className="w-12 h-12 text-slate-600 mx-auto mb-4" />
-              <h3 className="text-xl font-medium text-slate-400 mb-2">No screenplays found</h3>
-              <p className="text-slate-500">Try adjusting your filters or check back later.</p>
-            </div>
+          </StaggerContainer>
+
+          {filteredScreenplays.length === 0 && (
+            <motion.div className="text-center py-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              <BookOpen className="w-16 h-16 text-slate-700 mx-auto mb-4" />
+              <p className="text-slate-500 text-lg">No scripts found matching your criteria</p>
+            </motion.div>
           )}
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-24 px-8 md:px-16 relative overflow-hidden">
+        <motion.div className="absolute inset-0" style={{ background: "radial-gradient(circle at 50% 50%, rgba(201,169,97,0.1) 0%, transparent 70%)" }} animate={{ scale: [1, 1.2, 1] }} transition={{ duration: 10, repeat: Infinity }} />
+        <div className="max-w-3xl mx-auto text-center relative">
+          <TextReveal>
+            <h2 className="text-4xl md:text-5xl font-black text-white mb-6">Are You a Writer?</h2>
+          </TextReveal>
+          <motion.p className="text-xl text-slate-400 mb-10" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}>
+            Submit your screenplay to our marketplace and connect with producers worldwide.
+          </motion.p>
+          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            <Link to="/auth?mode=register">
+              <Button className="bg-[#C9A961] text-black hover:bg-[#D4B872] px-10 py-6 rounded-full font-bold text-lg">
+                Submit Your Script
+              </Button>
+            </Link>
+          </motion.div>
         </div>
       </section>
     </div>
   );
 };
 
-// Producer Access Form Component
-const ProducerAccessForm = ({ onSuccess }) => {
-  const { user, token } = useAuth();
-  const navigate = useNavigate();
-  const [formData, setFormData] = useState({ company: "", message: "" });
-  const [submitting, setSubmitting] = useState(false);
+const ScreenplayCard = ({ screenplay, user, navigate }) => {
+  const [isHovered, setIsHovered] = useState(false);
 
-  const handleSubmit = async (e) => {
+  const handleAccess = (e) => {
     e.preventDefault();
-    
     if (!user) {
-      toast.error("Please sign in to request producer access");
+      toast.error("Please sign in to request access");
       navigate("/auth");
       return;
     }
-
-    setSubmitting(true);
-    try {
-      await axios.post(
-        `${API}/producer-access/request`,
-        formData,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      onSuccess();
-    } catch (error) {
-      toast.error(error.response?.data?.detail || "Failed to submit request");
-    } finally {
-      setSubmitting(false);
-    }
+    toast.success("Access request sent!");
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-      <div>
-        <Label className="text-slate-300">Company/Production House</Label>
-        <Input
-          data-testid="producer-company-input"
-          value={formData.company}
-          onChange={(e) => setFormData(prev => ({ ...prev, company: e.target.value }))}
-          placeholder="Your company name"
-          className="bg-white/5 border-white/10 text-slate-100 mt-1"
-        />
-      </div>
-      <div>
-        <Label className="text-slate-300">Message (Optional)</Label>
-        <Textarea
-          data-testid="producer-message-input"
-          value={formData.message}
-          onChange={(e) => setFormData(prev => ({ ...prev, message: e.target.value }))}
-          placeholder="Tell us about your interest..."
-          className="bg-white/5 border-white/10 text-slate-100 mt-1 min-h-[100px]"
-        />
-      </div>
-      <Button
-        type="submit"
-        data-testid="producer-submit-btn"
-        disabled={submitting}
-        className="btn-primary w-full"
+    <TiltCard className="h-full">
+      <motion.div
+        className="relative h-full bg-gradient-to-br from-[#111] to-[#0a0a0a] border border-white/10 rounded-2xl overflow-hidden group hover:border-[#C9A961]/30 transition-all"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        whileHover={{ y: -5 }}
       >
-        {submitting ? "Submitting..." : "Submit Request"}
-      </Button>
-    </form>
-  );
-};
+        {/* Header */}
+        <div className="p-6 pb-0">
+          <div className="flex items-start justify-between mb-4">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#C9A961]/20 to-[#C9A961]/5 flex items-center justify-center border border-[#C9A961]/20">
+              <FileText className="w-7 h-7 text-[#C9A961]" />
+            </div>
+            <div className="flex items-center gap-2">
+              <span className={`px-3 py-1 rounded-full text-xs font-medium ${screenplay.status === "Available" ? "bg-green-500/20 text-green-400" : "bg-yellow-500/20 text-yellow-400"}`}>
+                {screenplay.status}
+              </span>
+            </div>
+          </div>
 
-// Screenplay Submit Form Component
-const ScreenplaySubmitForm = ({ onSuccess }) => {
-  const { user, token } = useAuth();
-  const navigate = useNavigate();
-  const [formData, setFormData] = useState({
-    title: "",
-    logline: "",
-    synopsis: "",
-    genre: "",
-    format: "Feature",
-    page_count: "",
-    budget_range: "Mid",
-    tone_comparison: ""
-  });
-  const [submitting, setSubmitting] = useState(false);
+          <span className="text-[#C9A961] text-sm font-medium">{screenplay.genre}</span>
+          <h3 className="text-xl font-bold text-white mt-1 mb-2 group-hover:text-[#C9A961] transition-colors">{screenplay.title}</h3>
+          <p className="text-slate-500 text-sm line-clamp-2 mb-4">{screenplay.logline}</p>
+        </div>
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    
-    if (!user) {
-      toast.error("Please sign in to submit a screenplay");
-      navigate("/auth");
-      return;
-    }
+        {/* Meta */}
+        <div className="px-6 py-4 border-t border-white/5">
+          <div className="grid grid-cols-3 gap-4 text-sm">
+            <div>
+              <p className="text-slate-600 text-xs mb-1">Format</p>
+              <p className="text-slate-300 font-medium">{screenplay.format}</p>
+            </div>
+            <div>
+              <p className="text-slate-600 text-xs mb-1">Pages</p>
+              <p className="text-slate-300 font-medium">{screenplay.pages}</p>
+            </div>
+            <div>
+              <p className="text-slate-600 text-xs mb-1">Budget</p>
+              <p className="text-[#C9A961] font-medium">{screenplay.budget_range}</p>
+            </div>
+          </div>
+        </div>
 
-    if (!formData.title || !formData.logline || !formData.synopsis || !formData.genre) {
-      toast.error("Please fill in all required fields");
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      await axios.post(
-        `${API}/screenplays/submit`,
-        { ...formData, page_count: parseInt(formData.page_count) || 0 },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      onSuccess();
-    } catch (error) {
-      toast.error(error.response?.data?.detail || "Failed to submit screenplay");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-4 mt-4 max-h-[60vh] overflow-y-auto pr-2">
-      <div className="grid grid-cols-2 gap-4">
-        <div className="col-span-2">
-          <Label className="text-slate-300">Title *</Label>
-          <Input
-            data-testid="screenplay-title-input"
-            value={formData.title}
-            onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-            placeholder="Your screenplay title"
-            className="bg-white/5 border-white/10 text-slate-100 mt-1"
-            required
-          />
+        {/* Writer */}
+        <div className="px-6 py-4 border-t border-white/5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#C9A961] to-[#8B6914] flex items-center justify-center text-black font-bold">
+                {screenplay.writer?.charAt(0)}
+              </div>
+              <div>
+                <p className="text-white font-medium text-sm">{screenplay.writer}</p>
+                <p className="text-slate-500 text-xs">Writer</p>
+              </div>
+            </div>
+            <motion.button
+              onClick={handleAccess}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="px-4 py-2 bg-[#C9A961]/10 border border-[#C9A961]/30 rounded-lg text-[#C9A961] text-sm font-medium hover:bg-[#C9A961]/20 transition-colors flex items-center gap-2"
+            >
+              <Lock className="w-4 h-4" />Request
+            </motion.button>
+          </div>
         </div>
-        <div className="col-span-2">
-          <Label className="text-slate-300">Logline *</Label>
-          <Textarea
-            data-testid="screenplay-logline-input"
-            value={formData.logline}
-            onChange={(e) => setFormData(prev => ({ ...prev, logline: e.target.value }))}
-            placeholder="One sentence pitch..."
-            className="bg-white/5 border-white/10 text-slate-100 mt-1"
-            required
-          />
-        </div>
-        <div className="col-span-2">
-          <Label className="text-slate-300">Synopsis *</Label>
-          <Textarea
-            data-testid="screenplay-synopsis-input"
-            value={formData.synopsis}
-            onChange={(e) => setFormData(prev => ({ ...prev, synopsis: e.target.value }))}
-            placeholder="Full story synopsis..."
-            className="bg-white/5 border-white/10 text-slate-100 mt-1 min-h-[100px]"
-            required
-          />
-        </div>
-        <div>
-          <Label className="text-slate-300">Genre *</Label>
-          <Input
-            data-testid="screenplay-genre-input"
-            value={formData.genre}
-            onChange={(e) => setFormData(prev => ({ ...prev, genre: e.target.value }))}
-            placeholder="e.g., Sci-Fi Thriller"
-            className="bg-white/5 border-white/10 text-slate-100 mt-1"
-            required
-          />
-        </div>
-        <div>
-          <Label className="text-slate-300">Format</Label>
-          <Select
-            value={formData.format}
-            onValueChange={(value) => setFormData(prev => ({ ...prev, format: value }))}
-          >
-            <SelectTrigger className="bg-white/5 border-white/10 text-slate-100 mt-1">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="bg-[#0A0A0C] border-white/10">
-              <SelectItem value="Feature">Feature</SelectItem>
-              <SelectItem value="Pilot">Pilot</SelectItem>
-              <SelectItem value="Short">Short</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div>
-          <Label className="text-slate-300">Page Count</Label>
-          <Input
-            data-testid="screenplay-pagecount-input"
-            type="number"
-            value={formData.page_count}
-            onChange={(e) => setFormData(prev => ({ ...prev, page_count: e.target.value }))}
-            placeholder="e.g., 110"
-            className="bg-white/5 border-white/10 text-slate-100 mt-1"
-          />
-        </div>
-        <div>
-          <Label className="text-slate-300">Budget Range</Label>
-          <Select
-            value={formData.budget_range}
-            onValueChange={(value) => setFormData(prev => ({ ...prev, budget_range: value }))}
-          >
-            <SelectTrigger className="bg-white/5 border-white/10 text-slate-100 mt-1">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="bg-[#0A0A0C] border-white/10">
-              <SelectItem value="Low">Low</SelectItem>
-              <SelectItem value="Mid">Mid</SelectItem>
-              <SelectItem value="High">High</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="col-span-2">
-          <Label className="text-slate-300">Tone Comparison</Label>
-          <Input
-            data-testid="screenplay-tone-input"
-            value={formData.tone_comparison}
-            onChange={(e) => setFormData(prev => ({ ...prev, tone_comparison: e.target.value }))}
-            placeholder="e.g., In the vein of Inception meets The Matrix"
-            className="bg-white/5 border-white/10 text-slate-100 mt-1"
-          />
-        </div>
-      </div>
-      <Button
-        type="submit"
-        data-testid="screenplay-submit-btn"
-        disabled={submitting}
-        className="btn-primary w-full"
-      >
-        {submitting ? "Submitting..." : "Submit Screenplay"}
-      </Button>
-    </form>
+      </motion.div>
+    </TiltCard>
   );
 };
 

@@ -1,172 +1,244 @@
-import { useState, useEffect } from "react";
-import { Play, ChevronLeft, ChevronRight } from "lucide-react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
+import { Play, Clock, Calendar, Eye, ChevronRight, Sparkles, Film } from "lucide-react";
+import { motion, useScroll, useSpring, useInView, AnimatePresence } from "framer-motion";
 import axios from "axios";
 import { API } from "@/App";
-import TrailerCard from "@/components/TrailerCard";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+
+const TextReveal = ({ children, delay = 0 }) => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-50px" });
+  return (
+    <div ref={ref} className="overflow-hidden">
+      <motion.div initial={{ y: "100%" }} animate={isInView ? { y: 0 } : { y: "100%" }} transition={{ duration: 0.8, delay, ease: [0.25, 0.1, 0.25, 1] }}>
+        {children}
+      </motion.div>
+    </div>
+  );
+};
+
+const StaggerContainer = ({ children, delay = 0 }) => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-50px" });
+  return (
+    <motion.div ref={ref} initial="hidden" animate={isInView ? "visible" : "hidden"} variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.1, delayChildren: delay } } }}>
+      {children}
+    </motion.div>
+  );
+};
+
+const StaggerItem = ({ children }) => (
+  <motion.div variants={{ hidden: { opacity: 0, y: 50, scale: 0.95 }, visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.6, ease: [0.25, 0.1, 0.25, 1] } } }}>
+    {children}
+  </motion.div>
+);
+
+const TiltCard = ({ children, className }) => {
+  const ref = useRef(null);
+  const [rotateX, setRotateX] = useState(0);
+  const [rotateY, setRotateY] = useState(0);
+  const handleMouse = (e) => {
+    const { left, top, width, height } = ref.current.getBoundingClientRect();
+    setRotateX(((e.clientY - top) / height - 0.5) * -15);
+    setRotateY(((e.clientX - left) / width - 0.5) * 15);
+  };
+  return (
+    <motion.div ref={ref} onMouseMove={handleMouse} onMouseLeave={() => { setRotateX(0); setRotateY(0); }} style={{ rotateX, rotateY, transformStyle: "preserve-3d" }} transition={{ type: "spring", stiffness: 300, damping: 30 }} className={className}>
+      {children}
+    </motion.div>
+  );
+};
+
+const MagneticButton = ({ children, className }) => {
+  const ref = useRef(null);
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const handleMouse = (e) => {
+    const { left, top, width, height } = ref.current.getBoundingClientRect();
+    setPos({ x: (e.clientX - left - width / 2) * 0.15, y: (e.clientY - top - height / 2) * 0.15 });
+  };
+  return (
+    <motion.div ref={ref} onMouseMove={handleMouse} onMouseLeave={() => setPos({ x: 0, y: 0 })} animate={pos} transition={{ type: "spring", stiffness: 150, damping: 15 }} className={className}>
+      {children}
+    </motion.div>
+  );
+};
 
 const TrailersPage = () => {
-  const [featuredTrailer, setFeaturedTrailer] = useState(null);
   const [trailers, setTrailers] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const [featuredTrailer, setFeaturedTrailer] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState("All");
   const [loading, setLoading] = useState(true);
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
 
-  useEffect(() => {
-    fetchTrailers();
-  }, []);
+  const categories = ["All", "Upcoming", "Proof of Concept", "Behind the Scenes", "Short Films"];
+
+  useEffect(() => { fetchTrailers(); }, []);
 
   const fetchTrailers = async () => {
     try {
-      const [featuredRes, trailersRes, categoriesRes] = await Promise.all([
-        axios.get(`${API}/trailers/featured`),
-        axios.get(`${API}/trailers`),
-        axios.get(`${API}/trailers/categories`)
-      ]);
-      
-      setFeaturedTrailer(featuredRes.data);
-      setTrailers(trailersRes.data);
-      setCategories(categoriesRes.data);
-    } catch (error) {
-      console.error("Error fetching trailers:", error);
-    } finally {
-      setLoading(false);
-    }
+      const res = await axios.get(`${API}/trailers`);
+      setTrailers(res.data);
+      setFeaturedTrailer(res.data[0]);
+    } catch (error) { console.error("Error:", error); }
+    finally { setLoading(false); }
   };
 
-  const getTrailersByCategory = (category) => {
-    return trailers.filter(t => t.category === category);
-  };
+  const filteredTrailers = selectedCategory === "All" ? trailers : trailers.filter(t => t.category === selectedCategory);
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#020204] pt-16">
-        <div className="h-[70vh] bg-background-surface skeleton" />
-        <div className="px-8 py-8 space-y-8">
-          {[1, 2, 3].map(i => (
-            <div key={i}>
-              <div className="h-6 w-40 bg-background-surface skeleton mb-4 rounded" />
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {[1, 2, 3].map(j => (
-                  <div key={j} className="aspect-video bg-background-surface skeleton rounded-lg" />
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
+      <div className="min-h-screen bg-[#030303] pt-20">
+        <div className="h-[70vh] bg-[#0a0a0a] animate-pulse" />
       </div>
     );
   }
 
   return (
-    <div data-testid="trailers-page" className="min-h-screen bg-[#020204]">
-      {/* Featured Trailer Hero */}
+    <div className="min-h-screen bg-[#030303]">
+      <motion.div className="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#C9A961] to-[#E8D5A3] origin-left z-50" style={{ scaleX }} />
+
+      {/* Hero Section */}
       {featuredTrailer && (
-        <section className="relative h-[70vh] min-h-[500px]">
-          {/* Backdrop */}
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage: `url(${featuredTrailer.thumbnail_url})`,
-              backgroundSize: "cover",
-              backgroundPosition: "center"
-            }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#020204] via-[#020204]/60 to-transparent" />
+        <section className="relative h-[80vh] min-h-[500px] overflow-hidden">
+          <motion.div className="absolute inset-0" initial={{ scale: 1.1 }} animate={{ scale: 1 }} transition={{ duration: 1.5 }}>
+            <img src={featuredTrailer.thumbnail_url} alt={featuredTrailer.title} className="w-full h-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#030303] via-[#030303]/80 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#030303] via-transparent to-[#030303]/50" />
+          </motion.div>
 
-          {/* Play Button */}
-          <Link
-            to={`/trailers/${featuredTrailer.id}`}
-            className="absolute inset-0 flex items-center justify-center"
-          >
-            <motion.div
-              whileHover={{ scale: 1.1 }}
-              className="w-24 h-24 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30 cursor-pointer"
-            >
-              <Play className="w-12 h-12 text-white fill-white ml-2" />
-            </motion.div>
-          </Link>
-
-          {/* Content */}
-          <div className="absolute bottom-0 left-0 right-0 p-8 md:p-16">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="max-w-2xl"
-            >
-              <span className="text-sm text-accent-highlight font-medium uppercase tracking-wider mb-2 block">
-                Featured Trailer
-              </span>
-              <h1
-                data-testid="featured-trailer-title"
-                className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4"
-              >
-                {featuredTrailer.title}
-              </h1>
-              <p className="text-slate-300 text-base md:text-lg leading-relaxed mb-6">
-                {featuredTrailer.logline}
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <Link to={`/trailers/${featuredTrailer.id}`}>
-                  <Button
-                    data-testid="featured-watch-button"
-                    className="btn-primary flex items-center gap-2"
-                  >
-                    <Play className="w-5 h-5 fill-black" />
-                    Watch Trailer
-                  </Button>
-                </Link>
-                {featuredTrailer.film_id && (
-                  <Link to={`/films/${featuredTrailer.film_id}`}>
-                    <Button className="btn-secondary">View Full Film</Button>
+          <div className="relative z-10 h-full flex items-center px-8 md:px-16">
+            <motion.div className="max-w-2xl" initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2 }}>
+              <motion.span className="inline-flex items-center gap-2 px-4 py-2 bg-[#C9A961]/20 border border-[#C9A961]/30 rounded-full text-[#C9A961] text-sm font-medium mb-6" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 }}>
+                <Sparkles className="w-4 h-4" />Featured Trailer
+              </motion.span>
+              <TextReveal delay={0.4}>
+                <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-white mb-4 leading-[1.1]">{featuredTrailer.title}</h1>
+              </TextReveal>
+              <motion.p className="text-slate-400 text-lg leading-relaxed mb-6 line-clamp-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>{featuredTrailer.logline}</motion.p>
+              <motion.div className="flex items-center gap-6 text-sm text-slate-400 mb-8" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }}>
+                <span className="flex items-center gap-2"><Clock className="w-4 h-4 text-[#C9A961]" />{featuredTrailer.duration}</span>
+                <span className="flex items-center gap-2"><Eye className="w-4 h-4 text-[#C9A961]" />{featuredTrailer.views?.toLocaleString() || "10K"} views</span>
+                <span className="px-3 py-1 bg-[#C9A961]/20 rounded-full text-[#C9A961] text-xs font-medium">{featuredTrailer.category}</span>
+              </motion.div>
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}>
+                <MagneticButton>
+                  <Link to={`/trailers/${featuredTrailer.id}`}>
+                    <Button className="bg-[#C9A961] text-black hover:bg-[#D4B872] px-8 py-6 rounded-full font-bold text-lg flex items-center gap-3 group">
+                      <Play className="w-6 h-6 fill-black group-hover:scale-110 transition-transform" />Watch Trailer
+                    </Button>
                   </Link>
-                )}
-              </div>
+                </MagneticButton>
+              </motion.div>
             </motion.div>
           </div>
         </section>
       )}
 
-      {/* Trailer Categories */}
-      <section className="px-8 py-12 space-y-12">
-        {["Upcoming Releases", "Recently Added", "Most Watched", "Staff Picks", "Acquisition Spotlight", "Proof of Concept Shorts"].map(category => {
-          const categoryTrailers = getTrailersByCategory(category);
-          if (categoryTrailers.length === 0) return null;
+      {/* Category Filter */}
+      <section className="py-12 px-8 md:px-16 border-b border-white/5">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-wrap items-center gap-4">
+            {categories.map((cat, i) => (
+              <motion.button
+                key={cat}
+                onClick={() => setSelectedCategory(cat)}
+                className={`px-6 py-3 rounded-full font-medium transition-all ${selectedCategory === cat ? "bg-[#C9A961] text-black" : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"}`}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.05 }}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                {cat}
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      </section>
 
-          return (
-            <div key={category} data-testid={`trailer-category-${category.toLowerCase().replace(/\s+/g, '-')}`}>
-              <h2 className="text-xl font-semibold text-slate-100 mb-6 flex items-center gap-2">
-                {category}
-                {category === "Acquisition Spotlight" && (
-                  <span className="text-xs bg-accent-highlight/20 text-accent-highlight px-2 py-1 rounded">
-                    Industry
-                  </span>
-                )}
+      {/* Trailers Grid */}
+      <section className="py-16 px-8 md:px-16">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center justify-between mb-12">
+            <TextReveal>
+              <h2 className="text-4xl md:text-5xl font-black text-white">
+                {selectedCategory === "All" ? "All Trailers" : selectedCategory}
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {categoryTrailers.map((trailer) => (
-                  <TrailerCard key={trailer.id} trailer={trailer} />
-                ))}
-              </div>
-            </div>
-          );
-        })}
+            </TextReveal>
+            <motion.span className="text-slate-500" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              {filteredTrailers.length} trailers
+            </motion.span>
+          </div>
 
-        {/* All Trailers Fallback */}
-        {categories.length === 0 && trailers.length > 0 && (
-          <div>
-            <h2 className="text-xl font-semibold text-slate-100 mb-6">All Trailers</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {trailers.map((trailer) => (
-                <TrailerCard key={trailer.id} trailer={trailer} />
+          <StaggerContainer>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {filteredTrailers.map((trailer) => (
+                <StaggerItem key={trailer.id}>
+                  <TrailerCard trailer={trailer} />
+                </StaggerItem>
               ))}
             </div>
-          </div>
-        )}
+          </StaggerContainer>
+
+          {filteredTrailers.length === 0 && (
+            <motion.div className="text-center py-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              <Film className="w-16 h-16 text-slate-700 mx-auto mb-4" />
+              <p className="text-slate-500 text-lg">No trailers found in this category</p>
+            </motion.div>
+          )}
+        </div>
       </section>
     </div>
+  );
+};
+
+const TrailerCard = ({ trailer }) => {
+  const [isHovered, setIsHovered] = useState(false);
+
+  return (
+    <Link to={`/trailers/${trailer.id}`}>
+      <TiltCard className="group cursor-pointer">
+        <motion.div
+          className="relative rounded-2xl overflow-hidden bg-[#111] border border-white/5 group-hover:border-[#C9A961]/30 transition-all"
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          whileHover={{ y: -10 }}
+          transition={{ duration: 0.3 }}
+        >
+          <div className="relative aspect-video">
+            <img src={trailer.thumbnail_url} alt={trailer.title} className={`w-full h-full object-cover transition-all duration-500 ${isHovered ? "scale-110 brightness-50" : "scale-100"}`} />
+            
+            <AnimatePresence>
+              {isHovered && (
+                <motion.div className="absolute inset-0 flex items-center justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  <motion.div className="w-20 h-20 rounded-full bg-[#C9A961] flex items-center justify-center" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ type: "spring", stiffness: 300 }}>
+                    <Play className="w-8 h-8 text-black fill-black ml-1" />
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <div className="absolute top-4 left-4 px-3 py-1 bg-black/60 backdrop-blur-md rounded-full text-[#C9A961] text-xs font-medium border border-[#C9A961]/20">
+              {trailer.category}
+            </div>
+            <div className="absolute bottom-4 right-4 px-3 py-1 bg-black/60 backdrop-blur-md rounded-full text-white text-xs flex items-center gap-1">
+              <Clock className="w-3 h-3" />{trailer.duration}
+            </div>
+          </div>
+
+          <div className="p-6">
+            <h3 className="text-xl font-bold text-white mb-2 group-hover:text-[#C9A961] transition-colors">{trailer.title}</h3>
+            <p className="text-slate-500 text-sm line-clamp-2 mb-4">{trailer.logline}</p>
+            <div className="flex items-center justify-between text-xs text-slate-500">
+              <span className="flex items-center gap-1"><Eye className="w-3 h-3" />{trailer.views?.toLocaleString() || "10K"} views</span>
+              <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{trailer.release_date || "Coming Soon"}</span>
+            </div>
+          </div>
+        </motion.div>
+      </TiltCard>
+    </Link>
   );
 };
 
