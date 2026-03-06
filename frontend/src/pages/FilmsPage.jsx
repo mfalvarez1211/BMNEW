@@ -347,10 +347,10 @@ const CategoryRow = ({ title, films, showRank, watchlist, onWatchlistToggle, del
           </button>
         )}
 
-        {/* Scrollable Container - increased gap */}
+        {/* Scrollable Container - increased gap for Top 10 */}
         <div
           ref={scrollRef}
-          className="flex gap-6 overflow-x-auto scrollbar-hide px-8 md:px-12 lg:px-16 pb-6"
+          className={`flex overflow-x-auto scrollbar-hide px-8 md:px-12 lg:px-16 pb-6 ${showRank ? "gap-12" : "gap-6"}`}
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {films.slice(0, 10).map((film, index) => (
@@ -384,7 +384,7 @@ const CarouselCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
       >
         {/* Rank Number (for Top 10) - Bold and Visible */}
         {rank && (
-          <div className="absolute -left-6 bottom-4 z-20 flex items-end">
+          <div className="absolute -left-4 bottom-4 z-20 flex items-end">
             <div className="relative">
               {/* Shadow/Glow effect */}
               <span 
@@ -416,8 +416,8 @@ const CarouselCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
         )}
 
         {/* Card - 3x bigger */}
-        <div className={`relative overflow-hidden rounded-xl bg-[#111] ${rank ? "ml-24" : ""}`}
-          style={{ width: rank ? "320px" : "400px" }}
+        <div className={`relative overflow-hidden rounded-xl bg-[#111] ${rank ? "ml-28" : ""}`}
+          style={{ width: rank ? "300px" : "400px" }}
         >
           {/* Poster */}
           <div className="relative aspect-[2/3]">
