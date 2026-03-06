@@ -297,17 +297,28 @@ const CategoryRow = ({ title, films, showRank, watchlist, onWatchlistToggle, del
 
   return (
     <motion.div 
-      className="mb-12 group/row"
+      className={`mb-12 group/row ${showRank ? "mt-8" : ""}`}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay }}
     >
       {/* Row Title */}
       <div className="px-8 md:px-12 lg:px-16 mb-5">
-        <h2 className="text-xl md:text-2xl font-bold text-white flex items-center gap-2">
-          {title}
-          <ChevronRight className="w-6 h-6 text-slate-500 opacity-0 group-hover/row:opacity-100 transition-opacity" />
-        </h2>
+        {showRank ? (
+          <div className="flex items-center gap-4">
+            <h2 className="text-2xl md:text-3xl font-black text-white flex items-center gap-3">
+              <span className="text-[#C9A961]">TOP 10</span>
+              <span className="text-white">This Week</span>
+            </h2>
+            <div className="h-8 w-px bg-[#C9A961]/30" />
+            <span className="text-sm text-slate-500 font-medium">Most watched films</span>
+          </div>
+        ) : (
+          <h2 className="text-xl md:text-2xl font-bold text-white flex items-center gap-2">
+            {title}
+            <ChevronRight className="w-6 h-6 text-slate-500 opacity-0 group-hover/row:opacity-100 transition-opacity" />
+          </h2>
+        )}
       </div>
 
       {/* Carousel */}
@@ -371,24 +382,42 @@ const CarouselCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
         whileHover={{ scale: 1.03, zIndex: 10 }}
         transition={{ duration: 0.2 }}
       >
-        {/* Rank Number (for Top 10) */}
+        {/* Rank Number (for Top 10) - Bold and Visible */}
         {rank && (
-          <div className="absolute -left-8 bottom-0 z-10">
-            <span 
-              className="text-[180px] font-black text-transparent leading-none"
-              style={{ 
-                WebkitTextStroke: "3px rgba(255,255,255,0.3)",
-                fontFamily: "system-ui"
-              }}
-            >
-              {rank}
-            </span>
+          <div className="absolute -left-6 bottom-4 z-20 flex items-end">
+            <div className="relative">
+              {/* Shadow/Glow effect */}
+              <span 
+                className="absolute text-[200px] font-black leading-none opacity-30 blur-sm"
+                style={{ 
+                  fontFamily: "system-ui",
+                  color: "#C9A961",
+                  left: "2px",
+                  top: "2px"
+                }}
+              >
+                {rank}
+              </span>
+              {/* Main number with gradient */}
+              <span 
+                className="relative text-[200px] font-black leading-none"
+                style={{ 
+                  fontFamily: "system-ui",
+                  background: "linear-gradient(180deg, #C9A961 0%, #8B6914 50%, #C9A961 100%)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                  textShadow: "0 0 40px rgba(201, 169, 97, 0.3)"
+                }}
+              >
+                {rank}
+              </span>
+            </div>
           </div>
         )}
 
         {/* Card - 3x bigger */}
-        <div className={`relative overflow-hidden rounded-xl bg-[#111] ${rank ? "ml-16" : ""}`}
-          style={{ width: rank ? "340px" : "400px" }}
+        <div className={`relative overflow-hidden rounded-xl bg-[#111] ${rank ? "ml-24" : ""}`}
+          style={{ width: rank ? "320px" : "400px" }}
         >
           {/* Poster */}
           <div className="relative aspect-[2/3]">
