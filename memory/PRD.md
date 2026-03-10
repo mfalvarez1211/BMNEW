@@ -32,7 +32,25 @@ Netflix-Style VOD + Industry Acquisition Platform for Block Moon Studio with:
 - [x] Producer access gating
 - [x] Writer submission portal
 
-## What's Been Implemented (Dec 2025)
+## What's Been Implemented
+
+### Latest Session (Dec 2025)
+- **Expanding Card Hover Feature** (Films Page):
+  - Cards scale to 1.35x on hover using framer-motion spring animation
+  - Poster darkens with centered golden play button
+  - Expanded info panel slides in showing: title, year, duration, genres, synopsis, Play/Info buttons
+  - Watchlist button appears on hover
+  - Rating badge always visible
+- **Splash Page Layout Fix**:
+  - Reduced HorizontalScroll height from 150vh to 100vh
+  - Increased sticky content from 70vh to 80vh
+  - Reduced empty space between horizontal showcase and Features section
+  - Active Viewers counter shows 405,000
+
+### Previous Sessions
+- Figma-style redesign with scroll-triggered animations across all pages
+- Full Splash Page with hero, stats, horizontal showcase, features, pricing, CTA
+- New company logo and gold color palette integration
 
 ### Backend (FastAPI)
 - User authentication (register, login, JWT tokens)
@@ -44,27 +62,29 @@ Netflix-Style VOD + Industry Acquisition Platform for Block Moon Studio with:
 - Search functionality
 - Database seeding with sample data (10 films, 8 trailers, 6 screenplays)
 
-### Frontend (React) - V5 Netflix-Style Layout
+### Frontend (React) - V5 Netflix-Style Layout + Figma-Style Animations
+- **Splash Page (Landing)**:
+  - Hero section with "CINEMA REIMAGINED" title and email signup
+  - Stats section with animated counters (500+ Films, 405,000 Viewers, 50+ Awards, 120+ Countries)
+  - Horizontal scroll film showcase with 3D tilt cards
+  - Features section ("Why Block Moon")
+  - Pricing tiers (Basic $8.99, Premium $15.99, Industry $49.99)
+  - CTA section
 - **Films page**: 
-  - **Large hero section (66vh = 2/3 screen)** with featured film
+  - **Large hero section (90vh)** with featured film
   - Hero shows: rating, year, duration, genre, synopsis
   - Play, More Info, and Watchlist buttons on hero
-  - **10 category rows** with horizontal scrolling:
-    1. What's New
-    2. Top 10 This Week (with rank numbers 1-10)
-    3. Action Movies
-    4. Drama
-    5. Sci-Fi Collection
-    6. Award Winners
-    7. Thriller
-    8. International Cinema
-    9. Comedy
-    10. Independent Picks
-  - Film cards show rating badges (star + value)
-  - Hover effects with play button overlay
+  - **16 category rows** with horizontal scrolling
+  - **Expanding card hover effect (NEW)**:
+    - Cards scale to 1.35x on hover with spring animation
+    - Darkened poster (brightness 0.3) with centered play button
+    - Expanded info panel slides in with: title, year, duration, genres, synopsis
+    - Play button and Info button in expanded panel
+    - Watchlist button appears on hover
+    - Rating badge always visible
 - **Header**: Clean with Films/Trailers/Screenplays + Search + Sign In + "Start Free Trial"
-- **Trailers page**: Featured trailer hero + category sections
-- **Screenplays marketplace**: Filters by genre, format, budget, status
+- **Trailers page**: Featured trailer hero + category sections (Figma-style)
+- **Screenplays marketplace**: Filters by genre, format, budget, status (Figma-style)
 - **Auth pages**: Sign in/Register with benefits
 - **Profile page**: User info + watchlist
 - **Search page**: Multi-content results (films, trailers, screenplays)

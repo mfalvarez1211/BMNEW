@@ -134,8 +134,8 @@ const HorizontalScroll = ({ children }) => {
   const x = useTransform(scrollYProgress, [0, 1], ["0%", "-60%"]);
   
   return (
-    <section ref={targetRef} className="relative h-[120vh]">
-      <div className="sticky top-0 h-[70vh] flex items-center overflow-hidden">
+    <section ref={targetRef} className="relative h-[100vh]">
+      <div className="sticky top-0 h-[80vh] flex items-center overflow-hidden">
         <motion.div style={{ x }} className="flex gap-8 pl-16">
           {children}
         </motion.div>
