@@ -35,12 +35,13 @@ Netflix-Style VOD + Industry Acquisition Platform for Block Moon Studio with:
 ## What's Been Implemented
 
 ### Latest Session (Dec 2025)
-- **Expanding Card Hover Feature** (Films Page):
-  - Cards scale to 1.35x on hover using framer-motion spring animation
-  - Poster darkens with centered golden play button
-  - Expanded info panel slides in showing: title, year, duration, genres, synopsis, Play/Info buttons
-  - Watchlist button appears on hover
-  - Rating badge always visible
+- **Sideways Expanding Card Hover Feature** (Films Page):
+  - **2-second delay** before expansion triggers
+  - Cards expand **SIDEWAYS (horizontally)** to the right by 280px
+  - Initial hover (before 2s): slight scale (1.05x) + play button overlay
+  - After 2s hover: info panel slides in from the right showing: title, year, duration, rating/10, genres, synopsis, Play Now/Info/Watchlist buttons
+  - Timer resets if mouse leaves before 2 seconds
+  - Spring animation for smooth transitions
 - **Splash Page Layout Fix**:
   - Reduced HorizontalScroll height from 150vh to 100vh
   - Increased sticky content from 70vh to 80vh
