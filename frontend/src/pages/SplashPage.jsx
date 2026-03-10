@@ -134,8 +134,8 @@ const HorizontalScroll = ({ children }) => {
   const x = useTransform(scrollYProgress, [0, 1], ["0%", "-60%"]);
   
   return (
-    <section ref={targetRef} className="relative h-[300vh]">
-      <div className="sticky top-0 h-screen flex items-center overflow-hidden">
+    <section ref={targetRef} className="relative h-[120vh]">
+      <div className="sticky top-0 h-[70vh] flex items-center overflow-hidden">
         <motion.div style={{ x }} className="flex gap-8 pl-16">
           {children}
         </motion.div>
@@ -337,14 +337,14 @@ const SplashPage = () => {
       </section>
 
       {/* Stats Section */}
-      <section className="py-32 px-8 md:px-16 relative">
+      <section className="py-20 px-8 md:px-16 relative">
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#C9A961]/5 to-transparent" />
         <div className="max-w-6xl mx-auto">
           <StaggerContainer>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-12">
               {[
                 { icon: Film, value: "500", suffix: "+", label: "Films" },
-                { icon: Users, value: "1000000", suffix: "+", label: "Viewers" },
+                { icon: Users, value: "405000", suffix: "", label: "Viewers" },
                 { icon: Award, value: "50", suffix: "+", label: "Awards" },
                 { icon: Globe, value: "120", suffix: "+", label: "Countries" },
               ].map((stat) => (
@@ -409,9 +409,9 @@ const SplashPage = () => {
       </HorizontalScroll>
 
       {/* Features Section */}
-      <section className="py-32 px-8 md:px-16">
+      <section className="py-20 px-8 md:px-16">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-20">
+          <div className="text-center mb-16">
             <TextReveal>
               <span className="text-[#C9A961] text-sm font-medium uppercase tracking-widest">Features</span>
             </TextReveal>
@@ -454,10 +454,10 @@ const SplashPage = () => {
       </section>
 
       {/* Pricing Section */}
-      <section className="py-32 px-8 md:px-16 relative">
+      <section className="py-20 px-8 md:px-16 relative">
         <div className="absolute inset-0 bg-[#0a0a0a]" />
         <div className="max-w-5xl mx-auto relative">
-          <div className="text-center mb-20">
+          <div className="text-center mb-12">
             <TextReveal>
               <h2 className="text-5xl md:text-7xl font-black">Simple Pricing</h2>
             </TextReveal>
@@ -513,7 +513,7 @@ const SplashPage = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="py-32 px-8 md:px-16 relative overflow-hidden">
+      <section className="py-20 px-8 md:px-16 relative overflow-hidden">
         <motion.div
           className="absolute inset-0"
           style={{ background: "radial-gradient(circle at 50% 50%, rgba(201,169,97,0.15) 0%, transparent 70%)" }}
@@ -527,12 +527,12 @@ const SplashPage = () => {
             </TextReveal>
           </Parallax>
           <motion.p
-            className="text-xl text-slate-400 mb-12"
+            className="text-xl text-slate-400 mb-10"
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
           >
-            Join millions of film lovers worldwide.
+            Join 405,000+ film lovers worldwide.
           </motion.p>
           <MagneticButton>
             <Link to="/auth?mode=register">

@@ -294,55 +294,162 @@ const CategoryRow = ({ title, films, showRank, watchlist, onWatchlistToggle, del
 const FilmCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
+  const cardRef = useRef(null);
+
+  // Calculate expanded card dimensions
+  const baseWidth = rank ? 280 : 350;
+  const expandedWidth = baseWidth * 1.4;
+  const expandedHeight = "auto";
 
   return (
-    <Link to={`/films/${film.id}`} data-testid={`film-card-${film.id}`}>
-      <TiltCard className="flex-shrink-0 relative cursor-pointer group">
-        <motion.div onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)} whileHover={{ scale: 1.02 }} transition={{ duration: 0.3 }}>
-          {rank && (
-            <div className="absolute -left-2 bottom-8 z-20">
+    <div className="relative" style={{ width: baseWidth, zIndex: isHovered ? 50 : 1 }}>
+      <Link to={`/films/${film.id}`} data-testid={`film-card-${film.id}`}>
+        <motion.div
+          ref={cardRef}
+          className="origin-center cursor-pointer"
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          animate={{
+            scale: isHovered ? 1.35 : 1,
+            zIndex: isHovered ? 50 : 1,
+          }}
+          transition={{ 
+            type: "spring", 
+            stiffness: 300, 
+            damping: 25,
+            mass: 0.8
+          }}
+          style={{ 
+            transformOrigin: "center center",
+            position: isHovered ? "relative" : "relative"
+          }}
+        >
+          {/* Rank number for Top 10 */}
+          {rank && !isHovered && (
+            <div className="absolute -left-2 bottom-8 z-20 pointer-events-none">
               <span className="text-[180px] font-black leading-none" style={{ background: "linear-gradient(180deg, #C9A961 0%, #8B6914 50%, #C9A961 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", filter: "drop-shadow(0 0 30px rgba(201,169,97,0.3))" }}>{rank}</span>
             </div>
           )}
 
-          <div className={`relative overflow-hidden rounded-2xl bg-[#111] border border-white/5 group-hover:border-[#C9A961]/30 transition-colors ${rank ? "ml-24" : ""}`} style={{ width: rank ? "280px" : "350px" }}>
+          <div className={`relative overflow-hidden rounded-2xl bg-[#111] border transition-all duration-300 ${isHovered ? "border-[#C9A961]/50 shadow-2xl shadow-[#C9A961]/20" : "border-white/5"} ${rank && !isHovered ? "ml-24" : ""}`}>
+            {/* Poster Image */}
             <div className="relative aspect-[2/3]">
               {!imageLoaded && <div className="absolute inset-0 bg-[#1a1a1a] animate-pulse" />}
-              <img src={film.poster_url} alt={film.title} className={`w-full h-full object-cover transition-all duration-500 ${imageLoaded ? "opacity-100" : "opacity-0"} ${isHovered ? "scale-110 brightness-50" : "scale-100"}`} onLoad={() => setImageLoaded(true)} />
+              <img 
+                src={film.poster_url} 
+                alt={film.title} 
+                className={`w-full h-full object-cover transition-all duration-500 ${imageLoaded ? "opacity-100" : "opacity-0"} ${isHovered ? "brightness-[0.3]" : "brightness-100"}`} 
+                onLoad={() => setImageLoaded(true)} 
+              />
               
+              {/* Gradient overlay */}
+              <div className={`absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent transition-opacity duration-300 ${isHovered ? "opacity-100" : "opacity-0"}`} />
+              
+              {/* Play button - center */}
               <AnimatePresence>
                 {isHovered && (
-                  <motion.div className="absolute inset-0 flex flex-col justify-end p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                    <motion.div className="absolute inset-0 flex items-center justify-center" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}>
-                      <div className="w-20 h-20 rounded-full bg-[#C9A961] flex items-center justify-center"><Play className="w-8 h-8 text-black fill-black ml-1" /></div>
+                  <motion.div 
+                    className="absolute inset-0 flex items-center justify-center"
+                    initial={{ opacity: 0, scale: 0 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 20 }}
+                  >
+                    <motion.div 
+                      className="w-16 h-16 rounded-full bg-[#C9A961] flex items-center justify-center shadow-lg shadow-[#C9A961]/40"
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.95 }}
+                    >
+                      <Play className="w-7 h-7 text-black fill-black ml-1" />
                     </motion.div>
-                    <div className="relative z-10">
-                      <h3 className="font-bold text-white text-xl mb-2">{film.title}</h3>
-                      <div className="flex items-center gap-2 text-sm text-slate-300">
-                        <span>{film.year}</span><span>•</span><span>{film.duration}</span>
-                      </div>
-                      <div className="flex gap-2 mt-3">
-                        {film.genre?.slice(0, 2).map((g) => (<span key={g} className="px-3 py-1 text-xs bg-white/10 rounded-full">{g}</span>))}
-                      </div>
-                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>
 
+              {/* Rating badge - always visible */}
               {film.rating > 0 && (
-                <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full text-sm font-bold text-[#C9A961] flex items-center gap-1.5 border border-[#C9A961]/20">
+                <motion.div 
+                  className="absolute top-4 left-4 bg-black/70 backdrop-blur-md px-3 py-1.5 rounded-full text-sm font-bold text-[#C9A961] flex items-center gap-1.5 border border-[#C9A961]/30"
+                  animate={{ scale: isHovered ? 1.1 : 1 }}
+                >
                   <Star className="w-4 h-4 fill-[#C9A961]" />{film.rating.toFixed(1)}
-                </div>
+                </motion.div>
               )}
 
-              <motion.button onClick={onWatchlistToggle} whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} className={`absolute top-4 right-4 w-10 h-10 rounded-full backdrop-blur-md flex items-center justify-center border transition-all opacity-0 group-hover:opacity-100 ${isInWatchlist ? "bg-[#C9A961] text-black border-[#C9A961]" : "bg-black/50 text-white border-white/20"}`}>
+              {/* Watchlist button */}
+              <motion.button 
+                onClick={onWatchlistToggle} 
+                whileHover={{ scale: 1.15 }} 
+                whileTap={{ scale: 0.9 }} 
+                className={`absolute top-4 right-4 w-10 h-10 rounded-full backdrop-blur-md flex items-center justify-center border transition-all ${isHovered ? "opacity-100" : "opacity-0"} ${isInWatchlist ? "bg-[#C9A961] text-black border-[#C9A961]" : "bg-black/60 text-white border-white/30 hover:border-[#C9A961]"}`}
+              >
                 {isInWatchlist ? <Check className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
               </motion.button>
             </div>
+
+            {/* Expanded Info Panel */}
+            <AnimatePresence>
+              {isHovered && (
+                <motion.div 
+                  className="bg-gradient-to-b from-[#111] to-[#0a0a0a] p-5"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.25, ease: "easeOut" }}
+                >
+                  {/* Title */}
+                  <h3 className="font-bold text-white text-lg mb-2 line-clamp-1">{film.title}</h3>
+                  
+                  {/* Meta info */}
+                  <div className="flex items-center gap-3 text-sm text-slate-400 mb-3">
+                    <span className="text-[#C9A961] font-semibold">{film.year}</span>
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5" />{film.duration}
+                    </span>
+                  </div>
+                  
+                  {/* Genre tags */}
+                  <div className="flex flex-wrap gap-2 mb-3">
+                    {film.genre?.slice(0, 3).map((g) => (
+                      <span key={g} className="px-2.5 py-1 text-xs bg-white/10 text-slate-300 rounded-full border border-white/5">
+                        {g}
+                      </span>
+                    ))}
+                  </div>
+                  
+                  {/* Synopsis */}
+                  {film.synopsis && (
+                    <p className="text-sm text-slate-400 line-clamp-2 mb-4 leading-relaxed">
+                      {film.synopsis}
+                    </p>
+                  )}
+                  
+                  {/* Action buttons */}
+                  <div className="flex items-center gap-2">
+                    <motion.button 
+                      className="flex-1 flex items-center justify-center gap-2 bg-[#C9A961] text-black font-semibold py-2.5 rounded-lg hover:bg-[#D4B872] transition-colors"
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={(e) => e.preventDefault()}
+                    >
+                      <Play className="w-4 h-4 fill-black" /> Play
+                    </motion.button>
+                    <motion.button 
+                      className="flex items-center justify-center gap-2 bg-white/10 text-white font-semibold px-4 py-2.5 rounded-lg hover:bg-white/20 transition-colors border border-white/10"
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={(e) => e.preventDefault()}
+                    >
+                      <Info className="w-4 h-4" />
+                    </motion.button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </motion.div>
-      </TiltCard>
-    </Link>
+      </Link>
+    </div>
   );
 };
 

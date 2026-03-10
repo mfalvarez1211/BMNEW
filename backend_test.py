@@ -6,7 +6,7 @@ import json
 from datetime import datetime
 
 # Use the public endpoint from frontend/.env
-BASE_URL = "https://screenplay-exchange.preview.emergentagent.com/api"
+BASE_URL = "https://screening-room-2.preview.emergentagent.com/api"
 
 class BlockMoonAPITester:
     def __init__(self):
