@@ -299,6 +299,7 @@ const FilmCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
 
   // Base dimensions
   const baseWidth = rank ? 280 : 350;
+  const expandedExtraWidth = 280; // Width of info panel
 
   // Handle hover with 2 second delay for expansion
   const handleMouseEnter = () => {
@@ -327,10 +328,18 @@ const FilmCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
   }, []);
 
   return (
-    <div 
-      className="relative flex-shrink-0" 
+    <motion.div 
+      className="relative flex-shrink-0"
+      animate={{
+        width: isExpanded ? baseWidth + expandedExtraWidth : baseWidth,
+      }}
+      transition={{ 
+        type: "spring", 
+        stiffness: 300, 
+        damping: 30,
+        mass: 0.8
+      }}
       style={{ 
-        width: baseWidth, 
         zIndex: isExpanded ? 50 : isHovered ? 10 : 1 
       }}
     >
@@ -339,7 +348,7 @@ const FilmCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         animate={{
-          scale: isHovered ? 1.05 : 1,
+          scale: isHovered && !isExpanded ? 1.02 : 1,
         }}
         transition={{ 
           type: "spring", 
@@ -505,7 +514,7 @@ const FilmCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
           </AnimatePresence>
         </motion.div>
       </motion.div>
-    </div>
+    </motion.div>
   );
 };
 

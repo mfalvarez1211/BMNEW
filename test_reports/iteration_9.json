@@ -1,0 +1,61 @@
+{
+  "summary": "Tested adjacent card shift feature on FilmCard expansion. All requested features working correctly - when a card expands sideways after 2-second hover, adjacent cards to the right shift by 280px to make room, and all cards return to original positions when hover ends.",
+
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+
+  "passed_tests": [
+    "Cards in 'What's New' row start at correct positions (x=64, 438, 812, 1186px with 24px gap)",
+    "Card 0 expands from 350px to 630px (280px increase) after 2-second hover",
+    "Card 1 shifts right by exactly 280px (from x=438 to x=718)",
+    "Card 2 shifts right by exactly 280px (from x=812 to x=1092)", 
+    "Card 3 shifts right by exactly 280px (from x=1186 to x=1466)",
+    "No overlapping - 24px gap maintained between expanded card and adjacent card",
+    "All cards return to exact original positions after mouse leave (0px difference)",
+    "Middle card expansion (Card 2): Cards to LEFT stay in place, cards to RIGHT shift",
+    "Spring animation renders smoothly (stiffness: 300, damping: 30, mass: 0.8)",
+    "Horizontal scroll container accommodates expanded card width"
+  ],
+
+  "test_report_links": [],
+
+  "action_items": [],
+
+  "critical_code_review_comments": [],
+
+  "updated_files": [],
+
+  "success_rate": {
+    "backend": "N/A - frontend only testing",
+    "frontend": "100%"
+  },
+
+  "seed_data_creation": "N/A - using MOCKED static data in server.py",
+
+  "retest_needed": false,
+
+  "should_main_agent_self_test": false,
+
+  "context_for_next_testing_agent": "Adjacent card shift feature fully tested and working. The FilmCard outer container is a motion.div with animated width property. When isExpanded=true, width animates from baseWidth (350px) to baseWidth+280px (630px). Since cards are in a flex container with gap, the animated width change naturally pushes adjacent flex siblings to the right. Key code pattern: <motion.div animate={{width: isExpanded ? baseWidth + expandedExtraWidth : baseWidth}} /> with spring animation (stiffness: 300, damping: 30, mass: 0.8).",
+
+  "test_details": {
+    "base_card_width": "350px (regular), 266px (Top 10 with rank)",
+    "expanded_card_width": "630px (350 + 280px info panel)",
+    "adjacent_card_shift": "280px to the right",
+    "flex_gap": "24px between cards",
+    "hover_delay": "2000ms (2 seconds)",
+    "animation_type": "Spring animation (stiffness: 300, damping: 30, mass: 0.8)",
+    "cards_tested": "Card 0 (first card), Card 2 (middle card)",
+    "shift_behavior": "Only cards to the RIGHT of hovered card shift; cards to LEFT stay in place"
+  },
+
+  "mocked_data_note": "Backend uses MOCKED static data in server.py for /api/films and /api/films/featured endpoints"
+}
