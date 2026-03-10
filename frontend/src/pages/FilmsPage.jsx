@@ -408,15 +408,17 @@ const FilmCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
   }
 
   // Top 10 card with rank number - aligned layout
+  const cardHeight = 330; // Fixed height for consistent alignment
+  
   return (
     <motion.div 
       className="relative flex-shrink-0 flex items-end"
       animate={{ width: isExpanded ? totalWidth + expandedExtraWidth : totalWidth }}
       transition={{ type: "spring", stiffness: 300, damping: 30, mass: 0.8 }}
-      style={{ zIndex: isExpanded ? 50 : isHovered ? 10 : 1, height: cardWidth * 1.5 }}
+      style={{ zIndex: isExpanded ? 50 : isHovered ? 10 : 1, height: cardHeight }}
     >
-      {/* Rank Number */}
-      <div className="flex-shrink-0 flex items-end justify-end pr-1" style={{ width: rankWidth, height: "100%" }}>
+      {/* Rank Number - absolutely positioned to not affect layout */}
+      <div className="absolute left-0 bottom-0 flex items-end justify-end pointer-events-none" style={{ width: rankWidth, height: cardHeight }}>
         <span 
           className="font-black leading-none"
           style={{ 
@@ -424,17 +426,17 @@ const FilmCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
             background: "linear-gradient(180deg, #C9A961 0%, #8B6914 50%, #C9A961 100%)", 
             WebkitBackgroundClip: "text", 
             WebkitTextFillColor: "transparent",
-            marginRight: "-15px",
-            marginBottom: "-10px"
+            transform: "translateX(15px) translateY(10px)"
           }}
         >
           {rank}
         </span>
       </div>
 
-      {/* Card */}
+      {/* Card - positioned with left margin for rank */}
       <motion.div
         className="relative cursor-pointer flex-shrink-0"
+        style={{ marginLeft: rankWidth }}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         animate={{ scale: isHovered && !isExpanded ? 1.02 : 1 }}
