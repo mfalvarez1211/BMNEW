@@ -291,6 +291,7 @@ const CategoryRow = ({ title, films, showRank, watchlist, onWatchlistToggle, del
   );
 };
 
+
 const FilmCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -298,15 +299,16 @@ const FilmCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
   const hoverTimerRef = useRef(null);
 
   // Base dimensions
-  const baseWidth = rank ? 280 : 350;
-  const expandedExtraWidth = 280; // Width of info panel
+  const cardWidth = rank ? 220 : 350;
+  const rankWidth = rank ? 80 : 0;
+  const totalWidth = cardWidth + rankWidth;
+  const expandedExtraWidth = 260;
 
-  // Handle hover with 2 second delay for expansion
   const handleMouseEnter = () => {
     setIsHovered(true);
     hoverTimerRef.current = setTimeout(() => {
       setIsExpanded(true);
-    }, 2000); // 2 second delay
+    }, 2000);
   };
 
   const handleMouseLeave = () => {
@@ -318,7 +320,6 @@ const FilmCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
     }
   };
 
-  // Cleanup timer on unmount
   useEffect(() => {
     return () => {
       if (hoverTimerRef.current) {
@@ -327,186 +328,170 @@ const FilmCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
     };
   }, []);
 
+  // Regular card (non-Top 10)
+  if (!rank) {
+    return (
+      <motion.div 
+        className="relative flex-shrink-0"
+        animate={{ width: isExpanded ? cardWidth + expandedExtraWidth : cardWidth }}
+        transition={{ type: "spring", stiffness: 300, damping: 30, mass: 0.8 }}
+        style={{ zIndex: isExpanded ? 50 : isHovered ? 10 : 1 }}
+      >
+        <motion.div
+          className="relative cursor-pointer"
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
+          animate={{ scale: isHovered && !isExpanded ? 1.02 : 1 }}
+          transition={{ type: "spring", stiffness: 400, damping: 30 }}
+        >
+          <motion.div 
+            className={`relative flex overflow-hidden rounded-2xl bg-[#111] border transition-colors duration-300 ${isHovered ? "border-[#C9A961]/50 shadow-2xl shadow-[#C9A961]/20" : "border-white/5"}`}
+            animate={{ width: isExpanded ? cardWidth + expandedExtraWidth : cardWidth }}
+            transition={{ type: "spring", stiffness: 300, damping: 30, mass: 0.8 }}
+          >
+            <Link to={`/films/${film.id}`} data-testid={`film-card-${film.id}`} className="flex-shrink-0" style={{ width: cardWidth }}>
+              <div className="relative aspect-[2/3]" style={{ width: cardWidth }}>
+                {!imageLoaded && <div className="absolute inset-0 bg-[#1a1a1a] animate-pulse" />}
+                <img src={film.poster_url} alt={film.title} className={`w-full h-full object-cover transition-all duration-500 ${imageLoaded ? "opacity-100" : "opacity-0"} ${isHovered && !isExpanded ? "brightness-75" : "brightness-100"}`} onLoad={() => setImageLoaded(true)} />
+                <AnimatePresence>
+                  {isHovered && !isExpanded && (
+                    <motion.div className="absolute inset-0 bg-black/40 flex items-center justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                      <motion.div className="w-16 h-16 rounded-full bg-[#C9A961] flex items-center justify-center shadow-lg" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}>
+                        <Play className="w-7 h-7 text-black fill-black ml-1" />
+                      </motion.div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+                {film.rating > 0 && (
+                  <div className="absolute top-4 left-4 bg-black/70 backdrop-blur-md px-3 py-1.5 rounded-full text-sm font-bold text-[#C9A961] flex items-center gap-1.5 border border-[#C9A961]/30">
+                    <Star className="w-4 h-4 fill-[#C9A961]" />{film.rating.toFixed(1)}
+                  </div>
+                )}
+                <motion.button onClick={(e) => { e.preventDefault(); e.stopPropagation(); onWatchlistToggle(e); }} whileHover={{ scale: 1.15 }} whileTap={{ scale: 0.9 }} className={`absolute top-4 right-4 w-10 h-10 rounded-full backdrop-blur-md flex items-center justify-center border transition-all ${isHovered ? "opacity-100" : "opacity-0"} ${isInWatchlist ? "bg-[#C9A961] text-black border-[#C9A961]" : "bg-black/60 text-white border-white/30"}`}>
+                  {isInWatchlist ? <Check className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+                </motion.button>
+              </div>
+            </Link>
+            <AnimatePresence>
+              {isExpanded && (
+                <motion.div className="flex-shrink-0 bg-gradient-to-r from-[#0a0a0a] to-[#111] p-5 flex flex-col justify-center" style={{ width: expandedExtraWidth }} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.3 }}>
+                  <h3 className="font-bold text-white text-xl mb-3 line-clamp-2">{film.title}</h3>
+                  <div className="flex items-center gap-3 text-sm text-slate-400 mb-3">
+                    <span className="text-[#C9A961] font-semibold">{film.year}</span>
+                    <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{film.duration}</span>
+                  </div>
+                  {film.rating > 0 && (
+                    <div className="flex items-center gap-2 mb-3">
+                      <Star className="w-5 h-5 fill-[#C9A961] text-[#C9A961]" />
+                      <span className="font-bold text-lg text-[#C9A961]">{film.rating.toFixed(1)}</span>
+                      <span className="text-slate-500 text-sm">/ 10</span>
+                    </div>
+                  )}
+                  <div className="flex flex-wrap gap-2 mb-4">
+                    {film.genre?.slice(0, 3).map((g) => (<span key={g} className="px-2.5 py-1 text-xs bg-white/10 text-slate-300 rounded-full">{g}</span>))}
+                  </div>
+                  {film.synopsis && <p className="text-sm text-slate-400 line-clamp-3 mb-5">{film.synopsis}</p>}
+                  <div className="flex flex-col gap-2 mt-auto">
+                    <Link to={`/films/${film.id}`}><motion.button className="w-full flex items-center justify-center gap-2 bg-[#C9A961] text-black font-semibold py-3 rounded-lg" whileHover={{ scale: 1.02 }}><Play className="w-5 h-5 fill-black" /> Play Now</motion.button></Link>
+                    <div className="flex gap-2">
+                      <Link to={`/films/${film.id}`} className="flex-1"><motion.button className="w-full flex items-center justify-center gap-2 bg-white/10 text-white py-2.5 rounded-lg border border-white/10" whileHover={{ scale: 1.02 }}><Info className="w-4 h-4" /> Info</motion.button></Link>
+                      <motion.button onClick={(e) => { e.preventDefault(); e.stopPropagation(); onWatchlistToggle(e); }} className={`px-4 py-2.5 rounded-lg border ${isInWatchlist ? "bg-[#C9A961] text-black border-[#C9A961]" : "bg-white/10 text-white border-white/10"}`} whileHover={{ scale: 1.02 }}>{isInWatchlist ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}</motion.button>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        </motion.div>
+      </motion.div>
+    );
+  }
+
+  // Top 10 card with rank number - aligned layout
   return (
     <motion.div 
-      className="relative flex-shrink-0"
-      animate={{
-        width: isExpanded ? baseWidth + expandedExtraWidth : baseWidth,
-      }}
-      transition={{ 
-        type: "spring", 
-        stiffness: 300, 
-        damping: 30,
-        mass: 0.8
-      }}
-      style={{ 
-        zIndex: isExpanded ? 50 : isHovered ? 10 : 1 
-      }}
+      className="relative flex-shrink-0 flex items-end"
+      animate={{ width: isExpanded ? totalWidth + expandedExtraWidth : totalWidth }}
+      transition={{ type: "spring", stiffness: 300, damping: 30, mass: 0.8 }}
+      style={{ zIndex: isExpanded ? 50 : isHovered ? 10 : 1, height: cardWidth * 1.5 }}
     >
-      <motion.div
-        className="relative cursor-pointer"
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        animate={{
-          scale: isHovered && !isExpanded ? 1.02 : 1,
-        }}
-        transition={{ 
-          type: "spring", 
-          stiffness: 400, 
-          damping: 30
-        }}
-      >
-        {/* Rank number for Top 10 */}
-        {rank && !isExpanded && (
-          <div className="absolute -left-2 bottom-8 z-20 pointer-events-none">
-            <span className="text-[180px] font-black leading-none" style={{ background: "linear-gradient(180deg, #C9A961 0%, #8B6914 50%, #C9A961 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", filter: "drop-shadow(0 0 30px rgba(201,169,97,0.3))" }}>{rank}</span>
-          </div>
-        )}
-
-        {/* Main Card Container - expands sideways */}
-        <motion.div 
-          className={`relative flex overflow-hidden rounded-2xl bg-[#111] border transition-colors duration-300 ${isHovered ? "border-[#C9A961]/50 shadow-2xl shadow-[#C9A961]/20" : "border-white/5"} ${rank && !isExpanded ? "ml-24" : ""}`}
-          animate={{
-            width: isExpanded ? baseWidth + 280 : baseWidth,
-          }}
-          transition={{ 
-            type: "spring", 
-            stiffness: 300, 
-            damping: 30,
-            mass: 0.8
+      {/* Rank Number */}
+      <div className="flex-shrink-0 flex items-end justify-end pr-1" style={{ width: rankWidth, height: "100%" }}>
+        <span 
+          className="font-black leading-none"
+          style={{ 
+            fontSize: "120px",
+            background: "linear-gradient(180deg, #C9A961 0%, #8B6914 50%, #C9A961 100%)", 
+            WebkitBackgroundClip: "text", 
+            WebkitTextFillColor: "transparent",
+            marginRight: "-15px",
+            marginBottom: "-10px"
           }}
         >
-          {/* Poster Section */}
-          <Link to={`/films/${film.id}`} data-testid={`film-card-${film.id}`} className="flex-shrink-0" style={{ width: baseWidth }}>
-            <div className="relative aspect-[2/3]" style={{ width: baseWidth }}>
+          {rank}
+        </span>
+      </div>
+
+      {/* Card */}
+      <motion.div
+        className="relative cursor-pointer flex-shrink-0"
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        animate={{ scale: isHovered && !isExpanded ? 1.02 : 1 }}
+        transition={{ type: "spring", stiffness: 400, damping: 30 }}
+      >
+        <motion.div 
+          className={`relative flex overflow-hidden rounded-xl bg-[#111] border transition-colors duration-300 ${isHovered ? "border-[#C9A961]/50 shadow-2xl shadow-[#C9A961]/20" : "border-white/5"}`}
+          animate={{ width: isExpanded ? cardWidth + expandedExtraWidth : cardWidth }}
+          transition={{ type: "spring", stiffness: 300, damping: 30, mass: 0.8 }}
+        >
+          <Link to={`/films/${film.id}`} data-testid={`film-card-${film.id}`} className="flex-shrink-0" style={{ width: cardWidth }}>
+            <div className="relative aspect-[2/3]" style={{ width: cardWidth }}>
               {!imageLoaded && <div className="absolute inset-0 bg-[#1a1a1a] animate-pulse" />}
-              <img 
-                src={film.poster_url} 
-                alt={film.title} 
-                className={`w-full h-full object-cover transition-all duration-500 ${imageLoaded ? "opacity-100" : "opacity-0"} ${isExpanded ? "brightness-100" : isHovered ? "brightness-90" : "brightness-100"}`} 
-                onLoad={() => setImageLoaded(true)} 
-              />
-              
-              {/* Hover overlay with play button */}
+              <img src={film.poster_url} alt={film.title} className={`w-full h-full object-cover transition-all duration-500 ${imageLoaded ? "opacity-100" : "opacity-0"} ${isHovered && !isExpanded ? "brightness-75" : "brightness-100"}`} onLoad={() => setImageLoaded(true)} />
               <AnimatePresence>
                 {isHovered && !isExpanded && (
-                  <motion.div 
-                    className="absolute inset-0 bg-black/40 flex items-center justify-center"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <motion.div 
-                      className="w-16 h-16 rounded-full bg-[#C9A961] flex items-center justify-center shadow-lg shadow-[#C9A961]/40"
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      exit={{ scale: 0 }}
-                      whileHover={{ scale: 1.1 }}
-                    >
-                      <Play className="w-7 h-7 text-black fill-black ml-1" />
+                  <motion.div className="absolute inset-0 bg-black/40 flex items-center justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                    <motion.div className="w-12 h-12 rounded-full bg-[#C9A961] flex items-center justify-center shadow-lg" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}>
+                      <Play className="w-5 h-5 text-black fill-black ml-0.5" />
                     </motion.div>
                   </motion.div>
                 )}
               </AnimatePresence>
-
-              {/* Rating badge - always visible */}
               {film.rating > 0 && (
-                <div className="absolute top-4 left-4 bg-black/70 backdrop-blur-md px-3 py-1.5 rounded-full text-sm font-bold text-[#C9A961] flex items-center gap-1.5 border border-[#C9A961]/30">
-                  <Star className="w-4 h-4 fill-[#C9A961]" />{film.rating.toFixed(1)}
+                <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-2 py-1 rounded-full text-xs font-bold text-[#C9A961] flex items-center gap-1 border border-[#C9A961]/30">
+                  <Star className="w-3 h-3 fill-[#C9A961]" />{film.rating.toFixed(1)}
                 </div>
               )}
-
-              {/* Watchlist button - visible on hover */}
-              <motion.button 
-                onClick={(e) => { e.preventDefault(); e.stopPropagation(); onWatchlistToggle(e); }}
-                whileHover={{ scale: 1.15 }} 
-                whileTap={{ scale: 0.9 }} 
-                className={`absolute top-4 right-4 w-10 h-10 rounded-full backdrop-blur-md flex items-center justify-center border transition-all ${isHovered ? "opacity-100" : "opacity-0"} ${isInWatchlist ? "bg-[#C9A961] text-black border-[#C9A961]" : "bg-black/60 text-white border-white/30 hover:border-[#C9A961]"}`}
-              >
-                {isInWatchlist ? <Check className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+              <motion.button onClick={(e) => { e.preventDefault(); e.stopPropagation(); onWatchlistToggle(e); }} whileHover={{ scale: 1.15 }} whileTap={{ scale: 0.9 }} className={`absolute top-3 right-3 w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center border transition-all ${isHovered ? "opacity-100" : "opacity-0"} ${isInWatchlist ? "bg-[#C9A961] text-black border-[#C9A961]" : "bg-black/60 text-white border-white/30"}`}>
+                {isInWatchlist ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
               </motion.button>
             </div>
           </Link>
-
-          {/* Sideways Expanded Info Panel */}
           <AnimatePresence>
             {isExpanded && (
-              <motion.div 
-                className="flex-shrink-0 bg-gradient-to-r from-[#0a0a0a] to-[#111] p-5 flex flex-col justify-center"
-                style={{ width: 280 }}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ duration: 0.3, ease: "easeOut" }}
-              >
-                {/* Title */}
-                <h3 className="font-bold text-white text-xl mb-3 line-clamp-2">{film.title}</h3>
-                
-                {/* Meta info */}
-                <div className="flex items-center gap-3 text-sm text-slate-400 mb-3">
+              <motion.div className="flex-shrink-0 bg-gradient-to-r from-[#0a0a0a] to-[#111] p-4 flex flex-col justify-center" style={{ width: expandedExtraWidth }} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.3 }}>
+                <h3 className="font-bold text-white text-lg mb-2 line-clamp-2">{film.title}</h3>
+                <div className="flex items-center gap-2 text-sm text-slate-400 mb-2">
                   <span className="text-[#C9A961] font-semibold">{film.year}</span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5" />{film.duration}
-                  </span>
+                  <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{film.duration}</span>
                 </div>
-                
-                {/* Rating */}
                 {film.rating > 0 && (
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="flex items-center gap-1 text-[#C9A961]">
-                      <Star className="w-5 h-5 fill-[#C9A961]" />
-                      <span className="font-bold text-lg">{film.rating.toFixed(1)}</span>
-                    </div>
-                    <span className="text-slate-500 text-sm">/ 10</span>
+                  <div className="flex items-center gap-2 mb-2">
+                    <Star className="w-4 h-4 fill-[#C9A961] text-[#C9A961]" />
+                    <span className="font-bold text-[#C9A961]">{film.rating.toFixed(1)}</span>
+                    <span className="text-slate-500 text-xs">/ 10</span>
                   </div>
                 )}
-                
-                {/* Genre tags */}
-                <div className="flex flex-wrap gap-2 mb-4">
-                  {film.genre?.slice(0, 3).map((g) => (
-                    <span key={g} className="px-2.5 py-1 text-xs bg-white/10 text-slate-300 rounded-full border border-white/5">
-                      {g}
-                    </span>
-                  ))}
+                <div className="flex flex-wrap gap-1.5 mb-3">
+                  {film.genre?.slice(0, 2).map((g) => (<span key={g} className="px-2 py-0.5 text-xs bg-white/10 text-slate-300 rounded-full">{g}</span>))}
                 </div>
-                
-                {/* Synopsis */}
-                {film.synopsis && (
-                  <p className="text-sm text-slate-400 line-clamp-3 mb-5 leading-relaxed">
-                    {film.synopsis}
-                  </p>
-                )}
-                
-                {/* Action buttons */}
+                {film.synopsis && <p className="text-xs text-slate-400 line-clamp-2 mb-3">{film.synopsis}</p>}
                 <div className="flex flex-col gap-2 mt-auto">
-                  <Link to={`/films/${film.id}`} className="w-full">
-                    <motion.button 
-                      className="w-full flex items-center justify-center gap-2 bg-[#C9A961] text-black font-semibold py-3 rounded-lg hover:bg-[#D4B872] transition-colors"
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                    >
-                      <Play className="w-5 h-5 fill-black" /> Play Now
-                    </motion.button>
-                  </Link>
+                  <Link to={`/films/${film.id}`}><motion.button className="w-full flex items-center justify-center gap-2 bg-[#C9A961] text-black font-semibold py-2 rounded-lg text-sm" whileHover={{ scale: 1.02 }}><Play className="w-4 h-4 fill-black" /> Play</motion.button></Link>
                   <div className="flex gap-2">
-                    <Link to={`/films/${film.id}`} className="flex-1">
-                      <motion.button 
-                        className="w-full flex items-center justify-center gap-2 bg-white/10 text-white font-semibold py-2.5 rounded-lg hover:bg-white/20 transition-colors border border-white/10"
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                      >
-                        <Info className="w-4 h-4" /> Info
-                      </motion.button>
-                    </Link>
-                    <motion.button 
-                      onClick={(e) => { e.preventDefault(); e.stopPropagation(); onWatchlistToggle(e); }}
-                      className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-semibold transition-colors border ${isInWatchlist ? "bg-[#C9A961] text-black border-[#C9A961]" : "bg-white/10 text-white border-white/10 hover:bg-white/20"}`}
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                    >
-                      {isInWatchlist ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-                    </motion.button>
+                    <Link to={`/films/${film.id}`} className="flex-1"><motion.button className="w-full flex items-center justify-center gap-1 bg-white/10 text-white py-2 rounded-lg border border-white/10 text-sm" whileHover={{ scale: 1.02 }}><Info className="w-3.5 h-3.5" /> Info</motion.button></Link>
+                    <motion.button onClick={(e) => { e.preventDefault(); e.stopPropagation(); onWatchlistToggle(e); }} className={`px-3 py-2 rounded-lg border ${isInWatchlist ? "bg-[#C9A961] text-black border-[#C9A961]" : "bg-white/10 text-white border-white/10"}`} whileHover={{ scale: 1.02 }}>{isInWatchlist ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}</motion.button>
                   </div>
                 </div>
               </motion.div>
