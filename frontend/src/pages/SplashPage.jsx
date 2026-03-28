@@ -1,68 +1,33 @@
 import { useRef, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, useScroll, useTransform, useSpring, useInView, AnimatePresence } from "framer-motion";
-import { Play, ChevronDown, Network, Cpu, Shield, Globe, Check, Zap, Star, ArrowRight, Sparkles, CircuitBoard, Brain, Eye } from "lucide-react";
+import { Play, ChevronDown, Network, Cpu, Shield, Globe, Check, Zap, Star, ArrowRight, Sparkles, Film, Award, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/App";
 
 const LOGO_URL = "https://customer-assets.emergentagent.com/job_f76df559-b1c1-4d2d-a245-384b0be5cf2a/artifacts/l39ivz8k_MAIN%20LOGO_3%40300x.png";
 
-// Color palette
+// Gold color palette matching the logo
 const colors = {
-  bg: "#050505",
-  surface: "#0F0F11",
-  cyan: "#00E5FF",
-  violet: "#7000FF",
-  silver: "#EAEAEA",
-  muted: "#66666E",
+  bg: "#0A0A0A",
+  surface: "#111111",
+  gold: "#C9A961",
+  goldLight: "#E5D4A1",
+  goldDark: "#8B6914",
+  cream: "#F5F0E1",
+  silver: "#C0C0C0",
+  muted: "#666666",
 };
 
-// Noise overlay for cinematic grain effect
-const NoiseOverlay = () => (
+// Film grain overlay
+const FilmGrain = () => (
   <div 
-    className="fixed inset-0 pointer-events-none z-50 opacity-[0.03]"
+    className="fixed inset-0 pointer-events-none z-50 opacity-[0.04]"
     style={{
-      backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
+      backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
     }}
   />
 );
-
-// Neural grid background
-const NeuralGrid = () => (
-  <div 
-    className="absolute inset-0 opacity-[0.03]"
-    style={{
-      backgroundImage: `
-        linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)
-      `,
-      backgroundSize: '60px 60px',
-    }}
-  />
-);
-
-// Glowing AI icon wrapper
-const GlowIcon = ({ children, color = colors.cyan, size = "default" }) => {
-  const sizeClasses = {
-    small: "w-8 h-8",
-    default: "w-12 h-12",
-    large: "w-16 h-16",
-  };
-  
-  return (
-    <motion.div 
-      className={`${sizeClasses[size]} rounded-xl bg-black/50 backdrop-blur-xl border border-white/10 flex items-center justify-center relative`}
-      whileHover={{ scale: 1.1 }}
-      animate={{ y: [0, -5, 0] }}
-      transition={{ y: { duration: 3, repeat: Infinity, ease: "easeInOut" } }}
-      style={{ boxShadow: `0 0 30px ${color}40, inset 0 0 20px ${color}10` }}
-    >
-      <div style={{ color, filter: `drop-shadow(0 0 10px ${color})` }}>
-        {children}
-      </div>
-    </motion.div>
-  );
-};
 
 // Animated text reveal
 const TextReveal = ({ children, delay = 0 }) => {
@@ -113,8 +78,8 @@ const StaggerItem = ({ children }) => (
   </motion.div>
 );
 
-// Animated counter with pulsing dot
-const Counter = ({ value, suffix = "", label }) => {
+// Animated counter
+const Counter = ({ value, suffix = "", label, icon: Icon }) => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true });
   const [count, setCount] = useState(0);
@@ -146,40 +111,42 @@ const Counter = ({ value, suffix = "", label }) => {
   };
   
   return (
-    <div ref={ref} className="text-center">
-      <div className="flex items-center justify-center gap-2 mb-2">
-        <motion.div 
-          className="w-2 h-2 rounded-full bg-[#00E5FF]"
-          animate={{ scale: [1, 1.3, 1], opacity: [0.5, 1, 0.5] }}
-          transition={{ duration: 2, repeat: Infinity }}
-        />
-        <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#00E5FF]" style={{ fontFamily: 'JetBrains Mono, monospace' }}>
-          {label}
-        </span>
+    <motion.div 
+      ref={ref} 
+      className="text-center group"
+      whileHover={{ scale: 1.05 }}
+      transition={{ type: "spring", stiffness: 300 }}
+    >
+      <div className="flex justify-center mb-4">
+        <div 
+          className="w-14 h-14 rounded-full flex items-center justify-center border-2 transition-all duration-300"
+          style={{ 
+            borderColor: colors.gold,
+            background: `linear-gradient(135deg, ${colors.gold}15, transparent)`,
+          }}
+        >
+          <Icon className="w-6 h-6" style={{ color: colors.gold }} />
+        </div>
       </div>
-      <div className="text-4xl md:text-5xl font-black text-white" style={{ fontFamily: 'JetBrains Mono, monospace' }}>
+      <div 
+        className="text-5xl md:text-6xl font-bold mb-2"
+        style={{ 
+          fontFamily: 'Bebas Neue, sans-serif',
+          color: colors.cream,
+          letterSpacing: '0.02em',
+        }}
+      >
         {formatNumber(count)}{suffix}
       </div>
-    </div>
+      <div 
+        className="text-sm uppercase tracking-[0.2em]"
+        style={{ color: colors.gold, fontFamily: 'Space Grotesk, sans-serif' }}
+      >
+        {label}
+      </div>
+    </motion.div>
   );
 };
-
-// Tracing beam border effect for premium card
-const TracingBeam = ({ children }) => (
-  <div className="relative p-[2px] rounded-2xl overflow-hidden">
-    <motion.div
-      className="absolute inset-0"
-      style={{
-        background: `linear-gradient(90deg, transparent, ${colors.cyan}, ${colors.violet}, transparent)`,
-      }}
-      animate={{ rotate: 360 }}
-      transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-    />
-    <div className="relative bg-[#0F0F11] rounded-2xl">
-      {children}
-    </div>
-  </div>
-);
 
 // 3D Tilt card
 const TiltCard = ({ children, className = "" }) => {
@@ -235,11 +202,11 @@ const HorizontalScroll = ({ children }) => {
 
 // Film showcase cards data
 const showcaseFilms = [
-  { id: 1, title: "Neural Genesis", image: "https://images.pexels.com/photos/23384400/pexels-photo-23384400.jpeg", genre: "Sci-Fi" },
-  { id: 2, title: "Midnight Protocol", image: "https://images.unsplash.com/photo-1707008441301-bc50ee81509c", genre: "Thriller" },
-  { id: 3, title: "The Algorithm", image: "https://images.pexels.com/photos/33645190/pexels-photo-33645190.jpeg", genre: "Drama" },
-  { id: 4, title: "Synthetic Dreams", image: "https://images.unsplash.com/photo-1643677841226-d6427625f118", genre: "Sci-Fi" },
-  { id: 5, title: "Neon Horizon", image: "https://images.unsplash.com/photo-1699152503395-e508b8824ed1", genre: "Action" },
+  { id: 1, title: "ECHOES OF ETERNITY", image: "https://images.pexels.com/photos/23384400/pexels-photo-23384400.jpeg", genre: "Drama", year: "2024" },
+  { id: 2, title: "MIDNIGHT REQUIEM", image: "https://images.unsplash.com/photo-1707008441301-bc50ee81509c", genre: "Thriller", year: "2024" },
+  { id: 3, title: "THE LAST HORIZON", image: "https://images.pexels.com/photos/33645190/pexels-photo-33645190.jpeg", genre: "Sci-Fi", year: "2024" },
+  { id: 4, title: "SHADOWS WITHIN", image: "https://images.unsplash.com/photo-1643677841226-d6427625f118", genre: "Mystery", year: "2024" },
+  { id: 5, title: "GOLDEN HOUR", image: "https://images.unsplash.com/photo-1699152503395-e508b8824ed1", genre: "Action", year: "2024" },
 ];
 
 // ============== HERO SECTION ==============
@@ -255,140 +222,118 @@ const HeroSection = () => {
       className="relative min-h-screen flex items-center justify-center overflow-hidden"
       style={{ backgroundColor: colors.bg }}
     >
-      {/* Background with circuit pattern */}
-      <motion.div 
-        className="absolute inset-0"
-        style={{ y }}
-      >
+      {/* Background */}
+      <motion.div className="absolute inset-0" style={{ y }}>
         <div 
           className="absolute inset-0 bg-cover bg-center"
           style={{ 
-            backgroundImage: `url(https://images.pexels.com/photos/30547577/pexels-photo-30547577.jpeg)`,
-            filter: 'brightness(0.15) saturate(0.8)',
+            backgroundImage: `url(https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1920)`,
+            filter: 'brightness(0.2) sepia(0.3)',
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#050505]/80 via-transparent to-[#050505]" />
-        <NeuralGrid />
+        <div 
+          className="absolute inset-0"
+          style={{ 
+            background: `radial-gradient(ellipse at center, transparent 0%, ${colors.bg} 70%)`,
+          }}
+        />
+        {/* Gold accent lines */}
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-1/4 left-0 right-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${colors.gold}, transparent)` }} />
+          <div className="absolute top-3/4 left-0 right-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${colors.gold}, transparent)` }} />
+        </div>
       </motion.div>
       
-      {/* Floating AI nodes */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(6)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-2 h-2 rounded-full"
-            style={{
-              left: `${15 + i * 15}%`,
-              top: `${20 + (i % 3) * 25}%`,
-              background: i % 2 === 0 ? colors.cyan : colors.violet,
-              boxShadow: `0 0 20px ${i % 2 === 0 ? colors.cyan : colors.violet}`,
-            }}
-            animate={{
-              y: [0, -30, 0],
-              opacity: [0.3, 0.8, 0.3],
-            }}
-            transition={{
-              duration: 3 + i * 0.5,
-              repeat: Infinity,
-              delay: i * 0.3,
-            }}
-          />
-        ))}
-      </div>
-      
       <motion.div 
-        className="relative z-10 max-w-7xl mx-auto px-6 text-center"
+        className="relative z-10 max-w-6xl mx-auto px-6 text-center"
         style={{ opacity }}
       >
-        {/* Eyebrow */}
+        {/* Logo */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.2, duration: 0.8 }}
           className="mb-8"
         >
-          <span 
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#00E5FF]/30 bg-black/40 backdrop-blur-xl text-xs font-bold uppercase tracking-[0.2em] text-[#00E5FF]"
-            style={{ fontFamily: 'Manrope, sans-serif' }}
-          >
-            <Brain className="w-4 h-4" />
-            AI-Powered Cinema Platform
-          </span>
+          <img src={LOGO_URL} alt="Block Moon" className="h-24 md:h-32 w-auto mx-auto" />
         </motion.div>
         
         {/* Main title */}
-        <div className="mb-6">
+        <div className="mb-8">
           <TextReveal>
             <h1 
-              className="text-6xl md:text-8xl lg:text-9xl font-black tracking-tighter uppercase text-white"
-              style={{ fontFamily: 'Unbounded, sans-serif' }}
+              className="text-7xl md:text-[10rem] lg:text-[12rem] leading-none tracking-tight"
+              style={{ 
+                fontFamily: 'Bebas Neue, sans-serif',
+                color: colors.cream,
+                textShadow: `0 0 80px ${colors.gold}30`,
+              }}
             >
-              BLOCK
+              BLOCK MOON
             </h1>
           </TextReveal>
           <TextReveal delay={0.1}>
-            <h1 
-              className="text-6xl md:text-8xl lg:text-9xl font-black tracking-tighter uppercase"
+            <div 
+              className="text-2xl md:text-4xl tracking-[0.5em] mt-2"
               style={{ 
-                fontFamily: 'Unbounded, sans-serif',
-                background: `linear-gradient(135deg, ${colors.cyan} 0%, ${colors.violet} 100%)`,
+                fontFamily: 'Bebas Neue, sans-serif',
+                background: `linear-gradient(90deg, ${colors.goldDark}, ${colors.gold}, ${colors.goldLight}, ${colors.gold}, ${colors.goldDark})`,
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
             >
-              MOON
-            </h1>
+              STUDIO
+            </div>
           </TextReveal>
         </div>
         
-        {/* Subtitle */}
+        {/* Tagline */}
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
-          className="text-lg md:text-xl text-[#A0A0A5] max-w-2xl mx-auto mb-12 leading-relaxed"
-          style={{ fontFamily: 'Manrope, sans-serif' }}
+          className="text-lg md:text-xl max-w-2xl mx-auto mb-12 leading-relaxed"
+          style={{ color: colors.silver, fontFamily: 'Outfit, sans-serif', fontWeight: 300 }}
         >
-          The future of independent cinema. Stream exclusive films, discover emerging talent, 
-          and connect with the industry's most innovative creators.
+          Where independent cinema meets innovation. Stream exclusive films, 
+          discover emerging talent, and join the future of storytelling.
         </motion.p>
         
-        {/* Email signup */}
+        {/* CTA Buttons */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.7 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto"
+          className="flex flex-col sm:flex-row items-center justify-center gap-4"
         >
-          <div className="relative w-full">
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
-              data-testid="hero-email-input"
-              className="w-full px-6 py-4 bg-black/50 backdrop-blur-xl border-b-2 border-white/20 focus:border-[#00E5FF] text-white placeholder-[#66666E] outline-none transition-colors"
-              style={{ fontFamily: 'Manrope, sans-serif' }}
-            />
-            <motion.div 
-              className="absolute bottom-0 left-0 h-[2px] bg-gradient-to-r from-[#00E5FF] to-[#7000FF]"
-              initial={{ width: 0 }}
-              whileFocus={{ width: "100%" }}
-            />
-          </div>
           <motion.button
             onClick={() => navigate('/auth')}
             data-testid="hero-cta-button"
-            className="w-full sm:w-auto px-8 py-4 rounded-full font-bold text-black whitespace-nowrap"
+            className="px-10 py-4 text-lg font-semibold tracking-wider uppercase"
             style={{ 
-              fontFamily: 'Manrope, sans-serif',
-              background: `linear-gradient(135deg, ${colors.cyan} 0%, ${colors.violet} 100%)`,
-              boxShadow: `0 0 30px ${colors.cyan}40`,
+              fontFamily: 'Space Grotesk, sans-serif',
+              background: `linear-gradient(135deg, ${colors.gold}, ${colors.goldLight})`,
+              color: colors.bg,
+              boxShadow: `0 0 40px ${colors.gold}40`,
             }}
-            whileHover={{ scale: 1.05, boxShadow: `0 0 40px ${colors.cyan}60` }}
+            whileHover={{ scale: 1.05, boxShadow: `0 0 60px ${colors.gold}60` }}
             whileTap={{ scale: 0.98 }}
           >
             Start Free Trial
+          </motion.button>
+          <motion.button
+            onClick={() => navigate('/films')}
+            className="px-10 py-4 text-lg font-semibold tracking-wider uppercase border-2 flex items-center gap-3"
+            style={{ 
+              fontFamily: 'Space Grotesk, sans-serif',
+              borderColor: colors.gold,
+              color: colors.gold,
+            }}
+            whileHover={{ backgroundColor: `${colors.gold}15` }}
+            whileTap={{ scale: 0.98 }}
+          >
+            <Play className="w-5 h-5" fill={colors.gold} />
+            Browse Films
           </motion.button>
         </motion.div>
       </motion.div>
@@ -399,25 +344,33 @@ const HeroSection = () => {
         animate={{ y: [0, 10, 0] }}
         transition={{ duration: 2, repeat: Infinity }}
       >
-        <div className="flex flex-col items-center gap-2 text-[#66666E]">
-          <span className="text-xs uppercase tracking-[0.2em]" style={{ fontFamily: 'Manrope, sans-serif' }}>Scroll</span>
+        <div className="flex flex-col items-center gap-2" style={{ color: colors.gold }}>
+          <span className="text-xs uppercase tracking-[0.3em]" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Explore</span>
           <ChevronDown className="w-5 h-5" />
         </div>
       </motion.div>
+      
+      {/* Corner accents */}
+      <div className="absolute top-8 left-8 w-16 h-16 border-l-2 border-t-2" style={{ borderColor: `${colors.gold}40` }} />
+      <div className="absolute top-8 right-8 w-16 h-16 border-r-2 border-t-2" style={{ borderColor: `${colors.gold}40` }} />
+      <div className="absolute bottom-8 left-8 w-16 h-16 border-l-2 border-b-2" style={{ borderColor: `${colors.gold}40` }} />
+      <div className="absolute bottom-8 right-8 w-16 h-16 border-r-2 border-b-2" style={{ borderColor: `${colors.gold}40` }} />
     </motion.section>
   );
 };
 
 // ============== STATS SECTION ==============
 const StatsSection = () => (
-  <section className="relative py-24 bg-[#050505] overflow-hidden">
-    <NeuralGrid />
-    <div className="max-w-7xl mx-auto px-6">
+  <section className="relative py-24" style={{ backgroundColor: colors.bg }}>
+    {/* Decorative line */}
+    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-px h-24" style={{ background: `linear-gradient(to bottom, transparent, ${colors.gold}, transparent)` }} />
+    
+    <div className="max-w-6xl mx-auto px-6">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
-        <Counter value="500" suffix="+" label="Films" />
-        <Counter value="405000" suffix="" label="Active Viewers" />
-        <Counter value="50" suffix="+" label="Awards" />
-        <Counter value="120" suffix="+" label="Countries" />
+        <Counter value="500" suffix="+" label="Films" icon={Film} />
+        <Counter value="405000" suffix="" label="Active Viewers" icon={Users} />
+        <Counter value="50" suffix="+" label="Awards" icon={Award} />
+        <Counter value="120" suffix="+" label="Countries" icon={Globe} />
       </div>
     </div>
   </section>
@@ -425,27 +378,27 @@ const StatsSection = () => (
 
 // ============== FILM SHOWCASE SECTION ==============
 const FilmShowcaseSection = () => (
-  <section className="relative bg-[#050505]">
-    <div className="max-w-7xl mx-auto px-6 py-16">
+  <section className="relative" style={{ backgroundColor: colors.bg }}>
+    <div className="max-w-6xl mx-auto px-6 py-16">
       <StaggerContainer>
         <StaggerItem>
           <span 
-            className="text-xs font-bold uppercase tracking-[0.2em] text-[#00E5FF]"
-            style={{ fontFamily: 'JetBrains Mono, monospace' }}
+            className="text-sm uppercase tracking-[0.3em]"
+            style={{ color: colors.gold, fontFamily: 'Space Grotesk, sans-serif' }}
           >
-            Featured Collection
+            Now Streaming
           </span>
         </StaggerItem>
         <StaggerItem>
           <h2 
-            className="text-4xl md:text-6xl font-bold tracking-tight text-white mt-4 mb-4"
-            style={{ fontFamily: 'Unbounded, sans-serif' }}
+            className="text-5xl md:text-7xl mt-4 mb-4"
+            style={{ fontFamily: 'Bebas Neue, sans-serif', color: colors.cream }}
           >
-            Curated Cinema
+            FEATURED COLLECTION
           </h2>
         </StaggerItem>
         <StaggerItem>
-          <p className="text-[#A0A0A5] text-lg max-w-xl" style={{ fontFamily: 'Manrope, sans-serif' }}>
+          <p style={{ color: colors.silver, fontFamily: 'Outfit, sans-serif', fontWeight: 300 }} className="text-lg max-w-xl">
             Handpicked masterpieces from visionary filmmakers around the world.
           </p>
         </StaggerItem>
@@ -456,51 +409,55 @@ const FilmShowcaseSection = () => (
       {showcaseFilms.map((film, index) => (
         <TiltCard key={film.id} className="flex-shrink-0">
           <motion.div 
-            className="relative w-[350px] h-[500px] rounded-2xl overflow-hidden group cursor-pointer"
+            className="relative w-[320px] h-[480px] overflow-hidden group cursor-pointer"
             initial={{ opacity: 0, y: 50 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
+            style={{ 
+              border: `1px solid ${colors.gold}30`,
+            }}
           >
             <img 
               src={film.image} 
               alt={film.title}
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+              style={{ filter: 'sepia(0.1)' }}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            <div 
+              className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+              style={{ background: `linear-gradient(to top, ${colors.bg}, transparent)` }}
+            />
             
-            {/* AI scan effect on hover */}
-            <motion.div
-              className="absolute inset-0 pointer-events-none"
-              initial={{ opacity: 0 }}
-              whileHover={{ opacity: 1 }}
-            >
-              <motion.div
-                className="absolute left-0 right-0 h-[2px]"
-                style={{ background: `linear-gradient(90deg, transparent, ${colors.cyan}, transparent)` }}
-                animate={{ top: ["0%", "100%", "0%"] }}
-                transition={{ duration: 2, repeat: Infinity }}
-              />
-            </motion.div>
+            {/* Gold corner accents on hover */}
+            <div className="absolute top-4 left-4 w-8 h-8 border-l-2 border-t-2 opacity-0 group-hover:opacity-100 transition-opacity" style={{ borderColor: colors.gold }} />
+            <div className="absolute top-4 right-4 w-8 h-8 border-r-2 border-t-2 opacity-0 group-hover:opacity-100 transition-opacity" style={{ borderColor: colors.gold }} />
             
             <div className="absolute bottom-0 left-0 right-0 p-6 transform translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-              <span 
-                className="text-xs font-bold uppercase tracking-[0.2em] text-[#00E5FF]"
-                style={{ fontFamily: 'JetBrains Mono, monospace' }}
-              >
-                {film.genre}
-              </span>
+              <div className="flex items-center gap-3 mb-2">
+                <span 
+                  className="text-xs uppercase tracking-[0.2em]"
+                  style={{ color: colors.gold, fontFamily: 'Space Grotesk, sans-serif' }}
+                >
+                  {film.genre}
+                </span>
+                <span style={{ color: colors.muted }}>•</span>
+                <span className="text-xs" style={{ color: colors.silver, fontFamily: 'Space Grotesk, sans-serif' }}>
+                  {film.year}
+                </span>
+              </div>
               <h3 
-                className="text-2xl font-bold text-white mt-2"
-                style={{ fontFamily: 'Unbounded, sans-serif' }}
+                className="text-2xl"
+                style={{ fontFamily: 'Bebas Neue, sans-serif', color: colors.cream }}
               >
                 {film.title}
               </h3>
               <motion.button
-                className="mt-4 flex items-center gap-2 text-white"
+                className="mt-4 flex items-center gap-2 uppercase text-sm tracking-wider"
+                style={{ color: colors.gold, fontFamily: 'Space Grotesk, sans-serif' }}
                 whileHover={{ x: 5 }}
               >
-                <Play className="w-5 h-5" fill="white" />
-                <span style={{ fontFamily: 'Manrope, sans-serif' }}>Watch Now</span>
+                <Play className="w-4 h-4" fill={colors.gold} />
+                Watch Now
               </motion.button>
             </div>
           </motion.div>
@@ -514,85 +471,81 @@ const FilmShowcaseSection = () => (
 const FeaturesSection = () => {
   const features = [
     {
-      icon: <Zap className="w-6 h-6" />,
-      title: "Instant Access",
-      description: "Stream in 4K HDR with zero buffering. Our AI-optimized CDN delivers content at lightning speed.",
-      color: colors.cyan,
-      span: "md:col-span-8",
+      icon: <Zap className="w-7 h-7" />,
+      title: "INSTANT ACCESS",
+      description: "Stream in stunning 4K HDR with zero buffering. Our optimized network delivers content at lightning speed.",
     },
     {
-      icon: <Shield className="w-6 h-6" />,
-      title: "Secure Platform",
-      description: "Military-grade encryption protects your data and content.",
-      color: colors.violet,
-      span: "md:col-span-4",
+      icon: <Shield className="w-7 h-7" />,
+      title: "SECURE PLATFORM",
+      description: "Military-grade encryption protects your data and premium content.",
     },
     {
-      icon: <Network className="w-6 h-6" />,
-      title: "Neural Recommendations",
-      description: "Our AI learns your taste and curates personalized suggestions.",
-      color: colors.cyan,
-      span: "md:col-span-4",
+      icon: <Network className="w-7 h-7" />,
+      title: "SMART CURATION",
+      description: "Personalized recommendations based on your unique taste in cinema.",
     },
     {
-      icon: <Globe className="w-6 h-6" />,
-      title: "Global Community",
-      description: "Connect with filmmakers, writers, and cinema enthusiasts from 120+ countries.",
-      color: colors.violet,
-      span: "md:col-span-8",
+      icon: <Globe className="w-7 h-7" />,
+      title: "GLOBAL COMMUNITY",
+      description: "Connect with filmmakers and cinema enthusiasts from 120+ countries.",
     },
   ];
   
   return (
-    <section className="relative py-32 bg-[#050505] overflow-hidden">
-      <NeuralGrid />
-      <div className="max-w-7xl mx-auto px-6">
+    <section className="relative py-32" style={{ backgroundColor: colors.surface }}>
+      <div className="max-w-6xl mx-auto px-6">
         <StaggerContainer>
           <StaggerItem>
-            <div className="text-center mb-16">
+            <div className="text-center mb-20">
               <span 
-                className="text-xs font-bold uppercase tracking-[0.2em] text-[#00E5FF]"
-                style={{ fontFamily: 'JetBrains Mono, monospace' }}
+                className="text-sm uppercase tracking-[0.3em]"
+                style={{ color: colors.gold, fontFamily: 'Space Grotesk, sans-serif' }}
               >
-                Why Block Moon
+                Why Choose Us
               </span>
               <h2 
-                className="text-4xl md:text-6xl font-bold tracking-tight text-white mt-4"
-                style={{ fontFamily: 'Unbounded, sans-serif' }}
+                className="text-5xl md:text-7xl mt-4"
+                style={{ fontFamily: 'Bebas Neue, sans-serif', color: colors.cream }}
               >
-                Built for the Future
+                THE BLOCK MOON DIFFERENCE
               </h2>
             </div>
           </StaggerItem>
         </StaggerContainer>
         
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {features.map((feature, index) => (
             <motion.div
               key={index}
-              className={`${feature.span} group`}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
               viewport={{ once: true }}
+              className="group"
             >
               <div 
-                className="h-full p-8 rounded-2xl bg-black/40 backdrop-blur-2xl border border-white/10 hover:border-[#00E5FF]/30 transition-all duration-300"
-                style={{ boxShadow: `0 0 0 0 ${feature.color}00` }}
+                className="h-full p-8 transition-all duration-300 border"
+                style={{ 
+                  backgroundColor: colors.bg,
+                  borderColor: `${colors.gold}20`,
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.borderColor = `${colors.gold}60`}
+                onMouseLeave={(e) => e.currentTarget.style.borderColor = `${colors.gold}20`}
               >
-                <GlowIcon color={feature.color}>
+                <div 
+                  className="w-16 h-16 flex items-center justify-center mb-6 border"
+                  style={{ borderColor: colors.gold, color: colors.gold }}
+                >
                   {feature.icon}
-                </GlowIcon>
+                </div>
                 <h3 
-                  className="text-2xl font-bold text-white mt-6 mb-3"
-                  style={{ fontFamily: 'Unbounded, sans-serif' }}
+                  className="text-2xl mb-4"
+                  style={{ fontFamily: 'Bebas Neue, sans-serif', color: colors.cream, letterSpacing: '0.05em' }}
                 >
                   {feature.title}
                 </h3>
-                <p 
-                  className="text-[#A0A0A5] leading-relaxed"
-                  style={{ fontFamily: 'Manrope, sans-serif' }}
-                >
+                <p style={{ color: colors.silver, fontFamily: 'Outfit, sans-serif', fontWeight: 300, lineHeight: 1.7 }}>
                   {feature.description}
                 </p>
               </div>
@@ -608,21 +561,21 @@ const FeaturesSection = () => {
 const PricingSection = () => {
   const plans = [
     {
-      name: "Basic",
+      name: "BASIC",
       price: "$8.99",
       period: "/month",
       features: ["HD Streaming", "1 Device", "Basic Library", "Email Support"],
       featured: false,
     },
     {
-      name: "Premium",
+      name: "PREMIUM",
       price: "$15.99",
       period: "/month",
       features: ["4K HDR Streaming", "4 Devices", "Full Library", "Priority Support", "Offline Downloads", "Exclusive Premieres"],
       featured: true,
     },
     {
-      name: "Industry",
+      name: "INDUSTRY",
       price: "$49.99",
       period: "/month",
       features: ["Everything in Premium", "Screenplay Access", "Producer Tools", "Writer Portal", "Early Submissions", "API Access"],
@@ -631,29 +584,28 @@ const PricingSection = () => {
   ];
   
   return (
-    <section className="relative py-32 bg-[#050505] overflow-hidden">
-      <NeuralGrid />
-      <div className="max-w-7xl mx-auto px-6">
+    <section className="relative py-32" style={{ backgroundColor: colors.bg }}>
+      <div className="max-w-6xl mx-auto px-6">
         <StaggerContainer>
           <StaggerItem>
-            <div className="text-center mb-16">
+            <div className="text-center mb-20">
               <span 
-                className="text-xs font-bold uppercase tracking-[0.2em] text-[#00E5FF]"
-                style={{ fontFamily: 'JetBrains Mono, monospace' }}
+                className="text-sm uppercase tracking-[0.3em]"
+                style={{ color: colors.gold, fontFamily: 'Space Grotesk, sans-serif' }}
               >
-                Pricing
+                Membership
               </span>
               <h2 
-                className="text-4xl md:text-6xl font-bold tracking-tight text-white mt-4"
-                style={{ fontFamily: 'Unbounded, sans-serif' }}
+                className="text-5xl md:text-7xl mt-4"
+                style={{ fontFamily: 'Bebas Neue, sans-serif', color: colors.cream }}
               >
-                Choose Your Plan
+                CHOOSE YOUR PLAN
               </h2>
             </div>
           </StaggerItem>
         </StaggerContainer>
         
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {plans.map((plan, index) => (
             <motion.div
               key={index}
@@ -661,17 +613,79 @@ const PricingSection = () => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
               viewport={{ once: true }}
-              className={plan.featured ? "md:scale-105 md:-mt-4 md:mb-4" : ""}
+              className={plan.featured ? "md:-mt-6 md:mb-6" : ""}
             >
-              {plan.featured ? (
-                <TracingBeam>
-                  <PricingCard plan={plan} featured />
-                </TracingBeam>
-              ) : (
-                <div className="h-full p-[1px] rounded-2xl bg-white/10">
-                  <PricingCard plan={plan} />
+              <div 
+                className="h-full p-8 border relative overflow-hidden"
+                style={{ 
+                  backgroundColor: plan.featured ? colors.surface : colors.bg,
+                  borderColor: plan.featured ? colors.gold : `${colors.gold}30`,
+                }}
+              >
+                {plan.featured && (
+                  <>
+                    {/* Gold corner accents for featured */}
+                    <div className="absolute top-0 left-0 w-12 h-12 border-l-2 border-t-2" style={{ borderColor: colors.gold }} />
+                    <div className="absolute top-0 right-0 w-12 h-12 border-r-2 border-t-2" style={{ borderColor: colors.gold }} />
+                    <div className="absolute bottom-0 left-0 w-12 h-12 border-l-2 border-b-2" style={{ borderColor: colors.gold }} />
+                    <div className="absolute bottom-0 right-0 w-12 h-12 border-r-2 border-b-2" style={{ borderColor: colors.gold }} />
+                    
+                    <div className="flex items-center gap-2 mb-6">
+                      <Sparkles className="w-4 h-4" style={{ color: colors.gold }} />
+                      <span 
+                        className="text-xs uppercase tracking-[0.2em]"
+                        style={{ color: colors.gold, fontFamily: 'Space Grotesk, sans-serif' }}
+                      >
+                        Most Popular
+                      </span>
+                    </div>
+                  </>
+                )}
+                
+                <h3 
+                  className="text-3xl mb-2"
+                  style={{ fontFamily: 'Bebas Neue, sans-serif', color: colors.cream, letterSpacing: '0.1em' }}
+                >
+                  {plan.name}
+                </h3>
+                <div className="flex items-baseline gap-1 mb-8">
+                  <span 
+                    className="text-5xl"
+                    style={{ fontFamily: 'Bebas Neue, sans-serif', color: plan.featured ? colors.gold : colors.cream }}
+                  >
+                    {plan.price}
+                  </span>
+                  <span style={{ color: colors.muted, fontFamily: 'Outfit, sans-serif' }}>
+                    {plan.period}
+                  </span>
                 </div>
-              )}
+                
+                <ul className="space-y-4 mb-8">
+                  {plan.features.map((feature, i) => (
+                    <li key={i} className="flex items-center gap-3">
+                      <Check className="w-5 h-5 flex-shrink-0" style={{ color: colors.gold }} />
+                      <span style={{ color: colors.silver, fontFamily: 'Outfit, sans-serif' }}>
+                        {feature}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                
+                <motion.button
+                  data-testid={`pricing-${plan.name.toLowerCase()}-button`}
+                  className="w-full py-4 uppercase text-sm tracking-widest font-semibold"
+                  style={{ 
+                    fontFamily: 'Space Grotesk, sans-serif',
+                    background: plan.featured ? `linear-gradient(135deg, ${colors.gold}, ${colors.goldLight})` : 'transparent',
+                    color: plan.featured ? colors.bg : colors.gold,
+                    border: plan.featured ? 'none' : `2px solid ${colors.gold}`,
+                  }}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  Get Started
+                </motion.button>
+              </div>
             </motion.div>
           ))}
         </div>
@@ -680,126 +694,59 @@ const PricingSection = () => {
   );
 };
 
-const PricingCard = ({ plan, featured = false }) => (
-  <div 
-    className={`h-full p-8 rounded-2xl ${featured ? 'bg-gradient-to-b from-[#7000FF]/10 to-[#00E5FF]/10' : 'bg-[#0F0F11]'}`}
-  >
-    {featured && (
-      <div className="flex items-center gap-2 mb-4">
-        <Sparkles className="w-4 h-4 text-[#00E5FF]" />
-        <span 
-          className="text-xs font-bold uppercase tracking-[0.2em] text-[#00E5FF]"
-          style={{ fontFamily: 'JetBrains Mono, monospace' }}
-        >
-          Most Popular
-        </span>
-      </div>
-    )}
-    <h3 
-      className="text-2xl font-bold text-white mb-2"
-      style={{ fontFamily: 'Unbounded, sans-serif' }}
-    >
-      {plan.name}
-    </h3>
-    <div className="flex items-baseline gap-1 mb-6">
-      <span 
-        className="text-5xl font-black text-white"
-        style={{ fontFamily: 'JetBrains Mono, monospace' }}
-      >
-        {plan.price}
-      </span>
-      <span className="text-[#66666E]" style={{ fontFamily: 'Manrope, sans-serif' }}>
-        {plan.period}
-      </span>
-    </div>
-    <ul className="space-y-4 mb-8">
-      {plan.features.map((feature, i) => (
-        <li key={i} className="flex items-center gap-3">
-          <div 
-            className="w-5 h-5 rounded-full flex items-center justify-center"
-            style={{ background: featured ? colors.cyan : 'rgba(255,255,255,0.1)' }}
-          >
-            <Check className={`w-3 h-3 ${featured ? 'text-black' : 'text-white'}`} />
-          </div>
-          <span className="text-[#EAEAEA]" style={{ fontFamily: 'Manrope, sans-serif' }}>
-            {feature}
-          </span>
-        </li>
-      ))}
-    </ul>
-    <motion.button
-      data-testid={`pricing-${plan.name.toLowerCase()}-button`}
-      className={`w-full py-4 rounded-full font-bold ${featured ? 'text-black' : 'text-white border border-white/20'}`}
-      style={{ 
-        fontFamily: 'Manrope, sans-serif',
-        background: featured ? `linear-gradient(135deg, ${colors.cyan} 0%, ${colors.violet} 100%)` : 'transparent',
-      }}
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.98 }}
-    >
-      Get Started
-    </motion.button>
-  </div>
-);
-
 // ============== CTA SECTION ==============
 const CTASection = () => {
   const navigate = useNavigate();
   
   return (
-    <section className="relative py-32 bg-[#050505] overflow-hidden">
-      <NeuralGrid />
-      
-      {/* Animated gradient orbs */}
-      <motion.div
-        className="absolute w-[600px] h-[600px] rounded-full opacity-20 blur-[100px]"
-        style={{ background: colors.cyan, left: '-10%', top: '50%', transform: 'translateY(-50%)' }}
-        animate={{ x: [0, 50, 0], y: [0, -30, 0] }}
-        transition={{ duration: 8, repeat: Infinity }}
-      />
-      <motion.div
-        className="absolute w-[600px] h-[600px] rounded-full opacity-20 blur-[100px]"
-        style={{ background: colors.violet, right: '-10%', top: '50%', transform: 'translateY(-50%)' }}
-        animate={{ x: [0, -50, 0], y: [0, 30, 0] }}
-        transition={{ duration: 8, repeat: Infinity, delay: 1 }}
-      />
+    <section className="relative py-32 overflow-hidden" style={{ backgroundColor: colors.surface }}>
+      {/* Background pattern */}
+      <div className="absolute inset-0 opacity-5">
+        {[...Array(10)].map((_, i) => (
+          <div 
+            key={i}
+            className="absolute h-px w-full"
+            style={{ 
+              top: `${i * 10}%`,
+              background: `linear-gradient(90deg, transparent, ${colors.gold}, transparent)`,
+            }}
+          />
+        ))}
+      </div>
       
       <div className="relative max-w-4xl mx-auto px-6 text-center">
         <StaggerContainer>
           <StaggerItem>
-            <GlowIcon size="large" color={colors.cyan}>
-              <CircuitBoard className="w-8 h-8" />
-            </GlowIcon>
+            <img src={LOGO_URL} alt="Block Moon" className="h-16 w-auto mx-auto mb-8 opacity-60" />
           </StaggerItem>
           <StaggerItem>
             <h2 
-              className="text-4xl md:text-6xl font-bold tracking-tight text-white mt-8 mb-6"
-              style={{ fontFamily: 'Unbounded, sans-serif' }}
+              className="text-5xl md:text-7xl mb-6"
+              style={{ fontFamily: 'Bebas Neue, sans-serif', color: colors.cream }}
             >
-              Ready to Experience
-              <br />
-              <span style={{ color: colors.cyan }}>The Future?</span>
+              READY TO BEGIN?
             </h2>
           </StaggerItem>
           <StaggerItem>
             <p 
-              className="text-xl text-[#A0A0A5] mb-10 max-w-2xl mx-auto"
-              style={{ fontFamily: 'Manrope, sans-serif' }}
+              className="text-xl mb-12 max-w-2xl mx-auto"
+              style={{ color: colors.silver, fontFamily: 'Outfit, sans-serif', fontWeight: 300 }}
             >
-              Join thousands of filmmakers and cinema enthusiasts who are already part of the revolution.
+              Join thousands of filmmakers and cinema enthusiasts who are already part of the Block Moon community.
             </p>
           </StaggerItem>
           <StaggerItem>
             <motion.button
               onClick={() => navigate('/auth')}
               data-testid="cta-start-button"
-              className="px-10 py-5 rounded-full font-bold text-black text-lg inline-flex items-center gap-3"
+              className="px-12 py-5 text-lg uppercase tracking-widest font-semibold inline-flex items-center gap-4"
               style={{ 
-                fontFamily: 'Manrope, sans-serif',
-                background: `linear-gradient(135deg, ${colors.cyan} 0%, ${colors.violet} 100%)`,
-                boxShadow: `0 0 40px ${colors.cyan}40`,
+                fontFamily: 'Space Grotesk, sans-serif',
+                background: `linear-gradient(135deg, ${colors.gold}, ${colors.goldLight})`,
+                color: colors.bg,
+                boxShadow: `0 0 60px ${colors.gold}40`,
               }}
-              whileHover={{ scale: 1.05, boxShadow: `0 0 60px ${colors.cyan}60` }}
+              whileHover={{ scale: 1.05, boxShadow: `0 0 80px ${colors.gold}60` }}
               whileTap={{ scale: 0.98 }}
             >
               Start Your Journey
@@ -814,36 +761,36 @@ const CTASection = () => {
 
 // ============== FOOTER ==============
 const Footer = () => (
-  <footer className="relative py-16 bg-[#050505] border-t border-white/10">
-    <div className="max-w-7xl mx-auto px-6">
+  <footer className="relative py-16 border-t" style={{ backgroundColor: colors.bg, borderColor: `${colors.gold}20` }}>
+    <div className="max-w-6xl mx-auto px-6">
       <div className="flex flex-col md:flex-row items-center justify-between gap-8">
         <div className="flex items-center gap-4">
           <img src={LOGO_URL} alt="Block Moon" className="h-10 w-auto" />
           <span 
-            className="text-white font-bold text-xl"
-            style={{ fontFamily: 'Unbounded, sans-serif' }}
+            className="text-xl tracking-wider"
+            style={{ fontFamily: 'Bebas Neue, sans-serif', color: colors.cream }}
           >
-            BLOCK MOON
+            BLOCK MOON STUDIO
           </span>
         </div>
         
         <div className="flex items-center gap-8">
-          <Link to="/films" className="text-[#A0A0A5] hover:text-[#00E5FF] transition-colors" style={{ fontFamily: 'Manrope, sans-serif' }}>
-            Films
-          </Link>
-          <Link to="/trailers" className="text-[#A0A0A5] hover:text-[#00E5FF] transition-colors" style={{ fontFamily: 'Manrope, sans-serif' }}>
-            Trailers
-          </Link>
-          <Link to="/screenplays" className="text-[#A0A0A5] hover:text-[#00E5FF] transition-colors" style={{ fontFamily: 'Manrope, sans-serif' }}>
-            Screenplays
-          </Link>
-          <Link to="/about" className="text-[#A0A0A5] hover:text-[#00E5FF] transition-colors" style={{ fontFamily: 'Manrope, sans-serif' }}>
-            About
-          </Link>
+          {['Films', 'Trailers', 'Screenplays', 'About'].map((item) => (
+            <Link 
+              key={item}
+              to={`/${item.toLowerCase()}`} 
+              className="text-sm uppercase tracking-wider transition-colors"
+              style={{ color: colors.silver, fontFamily: 'Space Grotesk, sans-serif' }}
+              onMouseEnter={(e) => e.target.style.color = colors.gold}
+              onMouseLeave={(e) => e.target.style.color = colors.silver}
+            >
+              {item}
+            </Link>
+          ))}
         </div>
         
-        <p className="text-[#66666E] text-sm" style={{ fontFamily: 'Manrope, sans-serif' }}>
-          © 2025 Block Moon Studio. All rights reserved.
+        <p className="text-sm" style={{ color: colors.muted, fontFamily: 'Outfit, sans-serif' }}>
+          © 2025 Block Moon Studio
         </p>
       </div>
     </div>
@@ -853,8 +800,8 @@ const Footer = () => (
 // ============== MAIN SPLASH PAGE ==============
 const SplashPage = () => {
   return (
-    <div className="bg-[#050505] min-h-screen overflow-x-hidden">
-      <NoiseOverlay />
+    <div style={{ backgroundColor: colors.bg }} className="min-h-screen overflow-x-hidden">
+      <FilmGrain />
       <HeroSection />
       <StatsSection />
       <FilmShowcaseSection />
