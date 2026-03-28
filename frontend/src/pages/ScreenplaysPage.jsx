@@ -1,75 +1,15 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FileText, Search, Filter, DollarSign, Clock, User, ChevronDown, Sparkles, Lock, Star, BookOpen } from "lucide-react";
-import { motion, useScroll, useSpring, useInView, AnimatePresence } from "framer-motion";
+import { 
+  FileText, Search, ChevronDown, Lock, Star, BookOpen, 
+  ArrowRight, Bookmark, Eye, TrendingUp, Award, Users,
+  Clock, DollarSign, Filter, X, Grid, List
+} from "lucide-react";
+import { motion, AnimatePresence, useInView } from "framer-motion";
 import axios from "axios";
 import { API, useAuth } from "@/App";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-
-const TextReveal = ({ children, delay = 0 }) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-50px" });
-  return (
-    <div ref={ref} className="overflow-hidden">
-      <motion.div initial={{ y: "100%" }} animate={isInView ? { y: 0 } : { y: "100%" }} transition={{ duration: 0.8, delay, ease: [0.25, 0.1, 0.25, 1] }}>
-        {children}
-      </motion.div>
-    </div>
-  );
-};
-
-const StaggerContainer = ({ children, delay = 0 }) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-50px" });
-  return (
-    <motion.div ref={ref} initial="hidden" animate={isInView ? "visible" : "hidden"} variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.08, delayChildren: delay } } }}>
-      {children}
-    </motion.div>
-  );
-};
-
-const StaggerItem = ({ children }) => (
-  <motion.div variants={{ hidden: { opacity: 0, y: 40, scale: 0.95 }, visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.5, ease: [0.25, 0.1, 0.25, 1] } } }}>
-    {children}
-  </motion.div>
-);
-
-const TiltCard = ({ children, className }) => {
-  const ref = useRef(null);
-  const [rotateX, setRotateX] = useState(0);
-  const [rotateY, setRotateY] = useState(0);
-  const handleMouse = (e) => {
-    const { left, top, width, height } = ref.current.getBoundingClientRect();
-    setRotateX(((e.clientY - top) / height - 0.5) * -10);
-    setRotateY(((e.clientX - left) / width - 0.5) * 10);
-  };
-  return (
-    <motion.div ref={ref} onMouseMove={handleMouse} onMouseLeave={() => { setRotateX(0); setRotateY(0); }} style={{ rotateX, rotateY, transformStyle: "preserve-3d" }} transition={{ type: "spring", stiffness: 300, damping: 30 }} className={className}>
-      {children}
-    </motion.div>
-  );
-};
-
-const Counter = ({ value, suffix = "" }) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true });
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    if (isInView) {
-      let start = 0;
-      const num = parseInt(value);
-      const increment = num / 60;
-      const timer = setInterval(() => {
-        start += increment;
-        if (start >= num) { setCount(num); clearInterval(timer); }
-        else { setCount(Math.floor(start)); }
-      }, 16);
-      return () => clearInterval(timer);
-    }
-  }, [isInView, value]);
-  return <span ref={ref}>{count}{suffix}</span>;
-};
 
 const ScreenplaysPage = () => {
   const [screenplays, setScreenplays] = useState([]);
@@ -77,173 +17,387 @@ const ScreenplaysPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("All");
   const [selectedFormat, setSelectedFormat] = useState("All");
-  const [showFilters, setShowFilters] = useState(false);
+  const [selectedStatus, setSelectedStatus] = useState("All");
+  const [viewMode, setViewMode] = useState("grid");
+  const [featuredScript, setFeaturedScript] = useState(null);
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
 
-  const genres = ["All", "Drama", "Thriller", "Comedy", "Sci-Fi", "Action", "Horror", "Romance"];
+  const genres = ["All", "Drama", "Thriller", "Comedy", "Sci-Fi", "Action", "Horror", "Romance", "Mystery"];
   const formats = ["All", "Feature Film", "TV Pilot", "Short Film", "Limited Series"];
+  const statuses = ["All", "Available", "In Talks", "Optioned"];
 
-  useEffect(() => { fetchScreenplays(); }, []);
+  useEffect(() => { 
+    fetchScreenplays(); 
+  }, []);
 
   const fetchScreenplays = async () => {
     try {
       const res = await axios.get(`${API}/screenplays`);
       setScreenplays(res.data);
-    } catch (error) { console.error("Error:", error); }
-    finally { setLoading(false); }
+      // Set first available script as featured
+      const available = res.data.find(s => s.status === "Available");
+      setFeaturedScript(available || res.data[0]);
+    } catch (error) { 
+      console.error("Error:", error); 
+    } finally { 
+      setLoading(false); 
+    }
   };
 
   const filteredScreenplays = screenplays.filter(s => {
-    const matchesSearch = s.title.toLowerCase().includes(searchQuery.toLowerCase()) || s.logline?.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesGenre = selectedGenre === "All" || s.genre === selectedGenre;
+    const matchesSearch = s.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                          s.logline?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          s.writer?.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesGenre = selectedGenre === "All" || s.genre?.includes(selectedGenre);
     const matchesFormat = selectedFormat === "All" || s.format === selectedFormat;
-    return matchesSearch && matchesGenre && matchesFormat;
+    const matchesStatus = selectedStatus === "All" || s.status === selectedStatus;
+    return matchesSearch && matchesGenre && matchesFormat && matchesStatus;
   });
 
-  const stats = [
-    { label: "Scripts", value: screenplays.length.toString(), icon: FileText },
-    { label: "Writers", value: "120", icon: User },
-    { label: "Acquired", value: "45", icon: Star },
-  ];
+  const clearFilters = () => {
+    setSearchQuery("");
+    setSelectedGenre("All");
+    setSelectedFormat("All");
+    setSelectedStatus("All");
+  };
+
+  const hasActiveFilters = searchQuery || selectedGenre !== "All" || selectedFormat !== "All" || selectedStatus !== "All";
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#030303] pt-20">
-        <div className="h-[50vh] bg-[#0a0a0a] animate-pulse" />
+      <div className="min-h-screen bg-[#030303] flex items-center justify-center">
+        <div className="w-12 h-12 border-2 border-[#C9A961] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-[#030303]">
-      <motion.div className="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#C9A961] to-[#E8D5A3] origin-left z-50" style={{ scaleX }} />
-
-      {/* Hero Section */}
-      <section className="relative py-32 px-8 md:px-16 overflow-hidden">
-        <div className="absolute inset-0">
-          <motion.div className="absolute top-[-50%] left-[-50%] w-[200%] h-[200%]" style={{ background: "radial-gradient(circle at 30% 30%, rgba(201,169,97,0.1) 0%, transparent 50%)" }} animate={{ rotate: 360 }} transition={{ duration: 60, repeat: Infinity, ease: "linear" }} />
-        </div>
-
-        <div className="max-w-7xl mx-auto relative">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <motion.span className="inline-flex items-center gap-2 px-4 py-2 bg-[#C9A961]/20 border border-[#C9A961]/30 rounded-full text-[#C9A961] text-sm font-medium mb-6 uppercase tracking-[0.2em]" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-                <Sparkles className="w-4 h-4" />Screenplay Marketplace
-              </motion.span>
-              <TextReveal>
-                <h1 className="text-5xl md:text-6xl lg:text-7xl text-white mb-6 leading-[1.1]" style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}>
-                  Discover<br /><span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C9A961] to-[#E8D5A3]">Tomorrow's</span> Stories
-                </h1>
-              </TextReveal>
-              <motion.p className="text-xl text-slate-400 mb-8 leading-relaxed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} style={{ fontFamily: 'Outfit, sans-serif' }}>
-                Connect with emerging screenwriters. Acquire acquisition-ready scripts across all genres.
-              </motion.p>
-
-              {/* Stats */}
-              <motion.div className="flex items-center gap-12" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
-                {stats.map((stat, i) => (
-                  <div key={stat.label} className="text-center">
-                    <stat.icon className="w-6 h-6 text-[#C9A961] mx-auto mb-2" />
-                    <p className="text-3xl text-white" style={{ fontFamily: 'Bebas Neue, sans-serif' }}><Counter value={stat.value} suffix="+" /></p>
-                    <p className="text-sm text-slate-500" style={{ fontFamily: 'Outfit, sans-serif' }}>{stat.label}</p>
-                  </div>
-                ))}
-              </motion.div>
-            </div>
-
-            {/* Search Card */}
-            <motion.div className="relative" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }}>
-              <div className="bg-[#0F0F11] border border-[#C9A961]/30 rounded-3xl p-8">
-                <h3 className="text-2xl text-white mb-6" style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}>Find Scripts</h3>
-                
-                <div className="relative mb-6">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#C9A961]" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search by title or keyword..."
-                    className="w-full bg-black/40 border border-[#C9A961]/20 rounded-xl pl-12 pr-4 py-4 text-white placeholder-slate-400 focus:outline-none focus:border-[#C9A961]/60"
-                    style={{ fontFamily: 'Outfit, sans-serif' }}
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4 mb-6">
-                  <div className="relative">
-                    <select value={selectedGenre} onChange={(e) => setSelectedGenre(e.target.value)} className="w-full bg-black/40 border border-[#C9A961]/20 rounded-xl px-4 py-3 text-white appearance-none cursor-pointer focus:outline-none focus:border-[#C9A961]/60" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                      {genres.map(g => <option key={g} value={g} className="bg-[#111]">{g === "All" ? "All Genres" : g}</option>)}
-                    </select>
-                    <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#C9A961] pointer-events-none" />
-                  </div>
-                  <div className="relative">
-                    <select value={selectedFormat} onChange={(e) => setSelectedFormat(e.target.value)} className="w-full bg-black/40 border border-[#C9A961]/20 rounded-xl px-4 py-3 text-white appearance-none cursor-pointer focus:outline-none focus:border-[#C9A961]/60" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                      {formats.map(f => <option key={f} value={f} className="bg-[#111]">{f === "All" ? "All Formats" : f}</option>)}
-                    </select>
-                    <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#C9A961] pointer-events-none" />
-                  </div>
-                </div>
-
-                <Button className="w-full bg-[#C9A961] text-black hover:bg-[#D4B872] py-4 rounded-xl font-semibold uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-                  Search Scripts
-                </Button>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* Results Section */}
-      <section className="py-16 px-8 md:px-16">
+      
+      {/* Hero Section - Featured Script Spotlight */}
+      <section className="relative pt-8 pb-16 px-6 md:px-12 lg:px-20">
         <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between mb-12">
-            <TextReveal>
-              <h2 className="text-3xl md:text-4xl text-white" style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}>
-                {searchQuery || selectedGenre !== "All" || selectedFormat !== "All" ? "Search Results" : "Featured Scripts"}
-              </h2>
-            </TextReveal>
-            <motion.span className="text-slate-500" initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ fontFamily: 'Outfit, sans-serif' }}>
-              {filteredScreenplays.length} scripts
-            </motion.span>
+          
+          {/* Section Header */}
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h1 
+                className="text-4xl md:text-5xl text-white mb-2"
+                style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}
+              >
+                Screenplay Marketplace
+              </h1>
+              <p className="text-slate-400" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                Discover acquisition-ready scripts from emerging writers
+              </p>
+            </div>
+            <div className="hidden md:flex items-center gap-6">
+              <div className="text-center">
+                <p className="text-2xl text-white" style={{ fontFamily: 'Bebas Neue, sans-serif' }}>{screenplays.length}</p>
+                <p className="text-xs text-slate-500 uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Scripts</p>
+              </div>
+              <div className="w-px h-10 bg-[#C9A961]/20" />
+              <div className="text-center">
+                <p className="text-2xl text-white" style={{ fontFamily: 'Bebas Neue, sans-serif' }}>120+</p>
+                <p className="text-xs text-slate-500 uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Writers</p>
+              </div>
+              <div className="w-px h-10 bg-[#C9A961]/20" />
+              <div className="text-center">
+                <p className="text-2xl text-[#C9A961]" style={{ fontFamily: 'Bebas Neue, sans-serif' }}>45</p>
+                <p className="text-xs text-slate-500 uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Acquired</p>
+              </div>
+            </div>
           </div>
 
-          <StaggerContainer>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filteredScreenplays.map((screenplay) => (
-                <StaggerItem key={screenplay.id}>
-                  <ScreenplayCard screenplay={screenplay} user={user} navigate={navigate} />
-                </StaggerItem>
-              ))}
-            </div>
-          </StaggerContainer>
-
-          {filteredScreenplays.length === 0 && (
-            <motion.div className="text-center py-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              <BookOpen className="w-16 h-16 text-slate-700 mx-auto mb-4" />
-              <p className="text-slate-500 text-lg">No scripts found matching your criteria</p>
+          {/* Featured Script Card */}
+          {featuredScript && (
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#1a1a1c] to-[#0a0a0b] border border-[#C9A961]/20"
+            >
+              <div className="absolute top-4 left-4 z-10">
+                <span 
+                  className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#C9A961] text-black text-xs font-bold uppercase tracking-wider rounded-full"
+                  style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+                >
+                  <Star className="w-3 h-3" /> Featured Script
+                </span>
+              </div>
+              
+              <div className="grid lg:grid-cols-5 gap-0">
+                {/* Left - Visual */}
+                <div className="lg:col-span-2 relative h-64 lg:h-auto bg-gradient-to-br from-[#C9A961]/20 to-transparent flex items-center justify-center">
+                  <div className="text-center p-8">
+                    <div className="w-24 h-32 mx-auto mb-4 bg-[#0a0a0b] rounded-lg border-2 border-[#C9A961]/40 flex flex-col items-center justify-center shadow-2xl">
+                      <FileText className="w-10 h-10 text-[#C9A961] mb-2" />
+                      <div className="w-12 h-0.5 bg-[#C9A961]/40 mb-1" />
+                      <div className="w-10 h-0.5 bg-[#C9A961]/20" />
+                    </div>
+                    <p className="text-[#C9A961] text-sm uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+                      {featuredScript.format}
+                    </p>
+                  </div>
+                </div>
+                
+                {/* Right - Content */}
+                <div className="lg:col-span-3 p-8 lg:p-10">
+                  <div className="flex items-center gap-3 mb-4">
+                    <span className="text-[#C9A961] text-sm font-semibold uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+                      {featuredScript.genre}
+                    </span>
+                    <span className="w-1 h-1 rounded-full bg-slate-600" />
+                    <span className="text-slate-500 text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                      {featuredScript.page_count || featuredScript.pages} pages
+                    </span>
+                  </div>
+                  
+                  <h2 
+                    className="text-3xl md:text-4xl text-white mb-4"
+                    style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}
+                  >
+                    {featuredScript.title}
+                  </h2>
+                  
+                  <p className="text-slate-300 text-lg leading-relaxed mb-6 line-clamp-3" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                    {featuredScript.logline}
+                  </p>
+                  
+                  <div className="flex flex-wrap items-center gap-6 mb-6">
+                    <div className="flex items-center gap-2">
+                      <DollarSign className="w-4 h-4 text-[#C9A961]" />
+                      <span className="text-white text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                        {featuredScript.budget_range} Budget
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Users className="w-4 h-4 text-[#C9A961]" />
+                      <span className="text-white text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                        By {featuredScript.writer_name || featuredScript.writer}
+                      </span>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-4">
+                    <Button 
+                      className="bg-[#C9A961] text-black hover:bg-[#D4B872] px-6 py-5 rounded-lg font-semibold text-sm flex items-center gap-2 uppercase tracking-wider"
+                      style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+                      onClick={() => {
+                        if (!user) {
+                          toast.error("Please sign in to request access");
+                          navigate("/auth");
+                          return;
+                        }
+                        toast.success("Access request sent!");
+                      }}
+                    >
+                      <Lock className="w-4 h-4" /> Request Access
+                    </Button>
+                    <Button 
+                      variant="outline"
+                      className="border-[#C9A961]/30 text-[#C9A961] hover:bg-[#C9A961]/10 px-6 py-5 rounded-lg font-semibold text-sm flex items-center gap-2 uppercase tracking-wider"
+                      style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+                    >
+                      <Bookmark className="w-4 h-4" /> Save
+                    </Button>
+                  </div>
+                </div>
+              </div>
             </motion.div>
           )}
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-24 px-8 md:px-16 relative overflow-hidden">
-        <motion.div className="absolute inset-0" style={{ background: "radial-gradient(circle at 50% 50%, rgba(201,169,97,0.1) 0%, transparent 70%)" }} animate={{ scale: [1, 1.2, 1] }} transition={{ duration: 10, repeat: Infinity }} />
-        <div className="max-w-3xl mx-auto text-center relative">
-          <TextReveal>
-            <h2 className="text-4xl md:text-5xl text-white mb-6" style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}>Are You a Writer?</h2>
-          </TextReveal>
-          <motion.p className="text-xl text-slate-400 mb-10" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} style={{ fontFamily: 'Outfit, sans-serif' }}>
-            Submit your screenplay to our marketplace and connect with producers worldwide.
-          </motion.p>
-          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-            <Link to="/auth?mode=register">
-              <Button className="bg-[#C9A961] text-black hover:bg-[#D4B872] px-10 py-6 rounded-full font-bold text-lg uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-                Submit Your Script
+      {/* Search & Filter Bar */}
+      <section className="sticky top-16 z-30 bg-[#030303]/95 backdrop-blur-md border-y border-[#C9A961]/10 py-4 px-6 md:px-12 lg:px-20">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-4">
+            
+            {/* Search Input */}
+            <div className="relative flex-grow max-w-xl">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search scripts, writers, or keywords..."
+                className="w-full bg-[#0F0F11] border border-[#C9A961]/20 rounded-lg pl-12 pr-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-[#C9A961]/50 transition-colors"
+                style={{ fontFamily: 'Outfit, sans-serif' }}
+              />
+            </div>
+            
+            {/* Filters */}
+            <div className="flex items-center gap-3 flex-wrap">
+              <div className="relative">
+                <select 
+                  value={selectedGenre} 
+                  onChange={(e) => setSelectedGenre(e.target.value)} 
+                  className="appearance-none bg-[#0F0F11] border border-[#C9A961]/20 rounded-lg px-4 py-3 pr-10 text-white text-sm cursor-pointer focus:outline-none focus:border-[#C9A961]/50"
+                  style={{ fontFamily: 'Outfit, sans-serif' }}
+                >
+                  {genres.map(g => <option key={g} value={g} className="bg-[#111]">{g === "All" ? "All Genres" : g}</option>)}
+                </select>
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+              </div>
+              
+              <div className="relative">
+                <select 
+                  value={selectedFormat} 
+                  onChange={(e) => setSelectedFormat(e.target.value)} 
+                  className="appearance-none bg-[#0F0F11] border border-[#C9A961]/20 rounded-lg px-4 py-3 pr-10 text-white text-sm cursor-pointer focus:outline-none focus:border-[#C9A961]/50"
+                  style={{ fontFamily: 'Outfit, sans-serif' }}
+                >
+                  {formats.map(f => <option key={f} value={f} className="bg-[#111]">{f === "All" ? "All Formats" : f}</option>)}
+                </select>
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+              </div>
+              
+              <div className="relative">
+                <select 
+                  value={selectedStatus} 
+                  onChange={(e) => setSelectedStatus(e.target.value)} 
+                  className="appearance-none bg-[#0F0F11] border border-[#C9A961]/20 rounded-lg px-4 py-3 pr-10 text-white text-sm cursor-pointer focus:outline-none focus:border-[#C9A961]/50"
+                  style={{ fontFamily: 'Outfit, sans-serif' }}
+                >
+                  {statuses.map(s => <option key={s} value={s} className="bg-[#111]">{s === "All" ? "All Status" : s}</option>)}
+                </select>
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+              </div>
+
+              {hasActiveFilters && (
+                <button 
+                  onClick={clearFilters}
+                  className="flex items-center gap-2 px-4 py-3 text-[#C9A961] hover:text-white transition-colors text-sm"
+                  style={{ fontFamily: 'Outfit, sans-serif' }}
+                >
+                  <X className="w-4 h-4" /> Clear
+                </button>
+              )}
+              
+              {/* View Toggle */}
+              <div className="hidden md:flex items-center gap-1 ml-auto bg-[#0F0F11] border border-[#C9A961]/20 rounded-lg p-1">
+                <button 
+                  onClick={() => setViewMode("grid")}
+                  className={`p-2 rounded-md transition-colors ${viewMode === "grid" ? "bg-[#C9A961] text-black" : "text-slate-400 hover:text-white"}`}
+                >
+                  <Grid className="w-4 h-4" />
+                </button>
+                <button 
+                  onClick={() => setViewMode("list")}
+                  className={`p-2 rounded-md transition-colors ${viewMode === "list" ? "bg-[#C9A961] text-black" : "text-slate-400 hover:text-white"}`}
+                >
+                  <List className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Scripts Grid */}
+      <section className="py-12 px-6 md:px-12 lg:px-20">
+        <div className="max-w-7xl mx-auto">
+          
+          {/* Results Header */}
+          <div className="flex items-center justify-between mb-8">
+            <p className="text-slate-400" style={{ fontFamily: 'Outfit, sans-serif' }}>
+              Showing <span className="text-white font-medium">{filteredScreenplays.length}</span> scripts
+              {hasActiveFilters && " matching your filters"}
+            </p>
+          </div>
+
+          {/* Scripts */}
+          {filteredScreenplays.length > 0 ? (
+            <motion.div 
+              layout
+              className={viewMode === "grid" 
+                ? "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" 
+                : "flex flex-col gap-4"
+              }
+            >
+              <AnimatePresence>
+                {filteredScreenplays.map((screenplay, index) => (
+                  <motion.div
+                    key={screenplay.id}
+                    layout
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ delay: index * 0.05 }}
+                  >
+                    {viewMode === "grid" ? (
+                      <ScriptCard screenplay={screenplay} user={user} navigate={navigate} />
+                    ) : (
+                      <ScriptListItem screenplay={screenplay} user={user} navigate={navigate} />
+                    )}
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </motion.div>
+          ) : (
+            <motion.div 
+              initial={{ opacity: 0 }} 
+              animate={{ opacity: 1 }}
+              className="text-center py-20"
+            >
+              <BookOpen className="w-16 h-16 text-slate-700 mx-auto mb-4" />
+              <p className="text-slate-500 text-lg mb-4" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                No scripts found matching your criteria
+              </p>
+              <Button 
+                onClick={clearFilters}
+                variant="outline"
+                className="border-[#C9A961]/30 text-[#C9A961] hover:bg-[#C9A961]/10"
+              >
+                Clear Filters
               </Button>
-            </Link>
+            </motion.div>
+          )}
+        </div>
+      </section>
+
+      {/* Writer CTA */}
+      <section className="py-16 px-6 md:px-12 lg:px-20 bg-gradient-to-b from-transparent to-[#0a0a0b]">
+        <div className="max-w-4xl mx-auto">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="relative rounded-2xl overflow-hidden"
+          >
+            <div className="absolute inset-0 bg-gradient-to-r from-[#C9A961]/20 to-[#C9A961]/5" />
+            <div className="relative p-8 md:p-12 text-center">
+              <Award className="w-12 h-12 text-[#C9A961] mx-auto mb-4" />
+              <h2 
+                className="text-3xl md:text-4xl text-white mb-4"
+                style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}
+              >
+                Are You a Screenwriter?
+              </h2>
+              <p className="text-slate-400 text-lg mb-8 max-w-2xl mx-auto" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                Submit your screenplay to our marketplace and connect with producers actively seeking fresh stories.
+              </p>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <Link to="/auth?mode=register">
+                  <Button 
+                    className="bg-[#C9A961] text-black hover:bg-[#D4B872] px-8 py-5 rounded-lg font-semibold flex items-center gap-2 uppercase tracking-wider"
+                    style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+                  >
+                    Submit Your Script <ArrowRight className="w-4 h-4" />
+                  </Button>
+                </Link>
+                <Link to="/about">
+                  <Button 
+                    variant="outline"
+                    className="border-[#C9A961]/30 text-[#C9A961] hover:bg-[#C9A961]/10 px-8 py-5 rounded-lg font-semibold uppercase tracking-wider"
+                    style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+                  >
+                    Learn More
+                  </Button>
+                </Link>
+              </div>
+            </div>
           </motion.div>
         </div>
       </section>
@@ -251,95 +405,189 @@ const ScreenplaysPage = () => {
   );
 };
 
-const ScreenplayCard = ({ screenplay, user, navigate }) => {
+// Grid Card Component
+const ScriptCard = ({ screenplay, user, navigate }) => {
   const [isHovered, setIsHovered] = useState(false);
+  const writerName = screenplay.writer_name || screenplay.writer || "Unknown";
+  const pageCount = screenplay.page_count || screenplay.pages || "N/A";
 
-  const handleAccess = (e) => {
+  const handleRequest = (e) => {
     e.preventDefault();
+    e.stopPropagation();
     if (!user) {
       toast.error("Please sign in to request access");
       navigate("/auth");
       return;
     }
-    toast.success("Access request sent!");
+    toast.success("Access request sent to " + writerName);
+  };
+
+  const statusColors = {
+    "Available": "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
+    "In Talks": "bg-amber-500/20 text-amber-400 border-amber-500/30",
+    "Optioned": "bg-purple-500/20 text-purple-400 border-purple-500/30"
   };
 
   return (
-    <TiltCard className="h-full">
-      <motion.div
-        className="relative h-full bg-[#0F0F11] border border-[#C9A961]/20 rounded-2xl overflow-hidden group hover:border-[#C9A961]/50 transition-all"
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        whileHover={{ y: -5 }}
-        style={{ boxShadow: isHovered ? '0 20px 40px rgba(201,169,97,0.15)' : 'none' }}
-      >
-        {/* Header */}
-        <div className="p-6">
-          <div className="flex items-start justify-between mb-4">
-            <div className="w-14 h-14 rounded-2xl bg-[#C9A961]/10 flex items-center justify-center border border-[#C9A961]/30">
-              <FileText className="w-7 h-7 text-[#C9A961]" />
-            </div>
-            <div className="flex items-center gap-2">
-              <span className={`px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider ${screenplay.status === "Available" ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "bg-amber-500/20 text-amber-400 border border-amber-500/30"}`} style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-                {screenplay.status}
+    <motion.div
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      whileHover={{ y: -4 }}
+      className="group h-full"
+    >
+      <div className={`h-full bg-[#0F0F11] rounded-xl border transition-all duration-300 overflow-hidden ${
+        isHovered ? "border-[#C9A961]/50 shadow-lg shadow-[#C9A961]/10" : "border-[#C9A961]/10"
+      }`}>
+        
+        {/* Card Header */}
+        <div className="p-5 pb-4">
+          <div className="flex items-start justify-between mb-3">
+            <span className="text-[#C9A961] text-xs font-semibold uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+              {screenplay.genre}
+            </span>
+            <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border ${statusColors[screenplay.status] || statusColors["Available"]}`} style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+              {screenplay.status}
+            </span>
+          </div>
+          
+          <h3 
+            className="text-xl text-white mb-2 group-hover:text-[#C9A961] transition-colors line-clamp-1"
+            style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}
+          >
+            {screenplay.title}
+          </h3>
+          
+          <p className="text-slate-400 text-sm leading-relaxed line-clamp-3" style={{ fontFamily: 'Outfit, sans-serif' }}>
+            {screenplay.logline}
+          </p>
+        </div>
+
+        {/* Meta Info */}
+        <div className="px-5 py-3 bg-black/20 border-t border-[#C9A961]/10">
+          <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center gap-4">
+              <span className="text-slate-500" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                {screenplay.format}
+              </span>
+              <span className="text-slate-600">|</span>
+              <span className="text-slate-500" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                {pageCount} pg
               </span>
             </div>
-          </div>
-
-          <span className="text-[#C9A961] text-sm font-semibold uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>{screenplay.genre}</span>
-          <h3 className="text-2xl text-white mt-2 mb-3 group-hover:text-[#C9A961] transition-colors" style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}>{screenplay.title}</h3>
-          
-          {/* Synopsis - Full display with scroll if needed */}
-          <div className="bg-black/30 rounded-xl p-4 mb-4 border border-white/5">
-            <p className="text-slate-300 text-sm leading-relaxed" style={{ fontFamily: 'Outfit, sans-serif' }}>
-              {screenplay.logline}
-            </p>
+            <span className="text-[#C9A961] font-medium" style={{ fontFamily: 'Outfit, sans-serif' }}>
+              {screenplay.budget_range}
+            </span>
           </div>
         </div>
 
-        {/* Meta */}
-        <div className="px-6 py-4 bg-black/20 border-t border-[#C9A961]/10">
-          <div className="grid grid-cols-3 gap-4 text-sm">
-            <div>
-              <p className="text-[#C9A961]/60 text-xs mb-1 uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Format</p>
-              <p className="text-white font-medium" style={{ fontFamily: 'Outfit, sans-serif' }}>{screenplay.format}</p>
+        {/* Writer & Action */}
+        <div className="px-5 py-4 border-t border-[#C9A961]/10 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#C9A961] to-[#8B6914] flex items-center justify-center text-black font-bold text-sm" style={{ fontFamily: 'Bebas Neue, sans-serif' }}>
+              {writerName.charAt(0)}
             </div>
             <div>
-              <p className="text-[#C9A961]/60 text-xs mb-1 uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Pages</p>
-              <p className="text-white font-medium" style={{ fontFamily: 'Outfit, sans-serif' }}>{screenplay.pages}</p>
+              <p className="text-white text-sm font-medium" style={{ fontFamily: 'Outfit, sans-serif' }}>{writerName}</p>
+              <p className="text-slate-600 text-xs" style={{ fontFamily: 'Outfit, sans-serif' }}>Writer</p>
             </div>
-            <div>
-              <p className="text-[#C9A961]/60 text-xs mb-1 uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Budget</p>
-              <p className="text-[#C9A961] font-semibold" style={{ fontFamily: 'Outfit, sans-serif' }}>{screenplay.budget_range}</p>
-            </div>
+          </div>
+          <button
+            onClick={handleRequest}
+            className="px-4 py-2 bg-[#C9A961]/10 hover:bg-[#C9A961] text-[#C9A961] hover:text-black rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 uppercase tracking-wider border border-[#C9A961]/30 hover:border-[#C9A961]"
+            style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+          >
+            <Lock className="w-3 h-3" /> Request
+          </button>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+// List Item Component
+const ScriptListItem = ({ screenplay, user, navigate }) => {
+  const writerName = screenplay.writer_name || screenplay.writer || "Unknown";
+  const pageCount = screenplay.page_count || screenplay.pages || "N/A";
+
+  const handleRequest = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!user) {
+      toast.error("Please sign in to request access");
+      navigate("/auth");
+      return;
+    }
+    toast.success("Access request sent to " + writerName);
+  };
+
+  const statusColors = {
+    "Available": "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
+    "In Talks": "bg-amber-500/20 text-amber-400 border-amber-500/30",
+    "Optioned": "bg-purple-500/20 text-purple-400 border-purple-500/30"
+  };
+
+  return (
+    <motion.div 
+      whileHover={{ x: 4 }}
+      className="group bg-[#0F0F11] rounded-xl border border-[#C9A961]/10 hover:border-[#C9A961]/30 transition-all overflow-hidden"
+    >
+      <div className="flex flex-col md:flex-row md:items-center gap-4 p-5">
+        
+        {/* Left - Title & Genre */}
+        <div className="flex-grow min-w-0">
+          <div className="flex items-center gap-3 mb-2">
+            <span className="text-[#C9A961] text-xs font-semibold uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+              {screenplay.genre}
+            </span>
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${statusColors[screenplay.status] || statusColors["Available"]}`} style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+              {screenplay.status}
+            </span>
+          </div>
+          <h3 
+            className="text-lg text-white group-hover:text-[#C9A961] transition-colors truncate"
+            style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}
+          >
+            {screenplay.title}
+          </h3>
+          <p className="text-slate-500 text-sm truncate" style={{ fontFamily: 'Outfit, sans-serif' }}>
+            {screenplay.logline}
+          </p>
+        </div>
+
+        {/* Middle - Meta */}
+        <div className="flex items-center gap-6 text-sm">
+          <div className="text-center">
+            <p className="text-slate-600 text-xs mb-0.5" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Format</p>
+            <p className="text-white" style={{ fontFamily: 'Outfit, sans-serif' }}>{screenplay.format}</p>
+          </div>
+          <div className="text-center">
+            <p className="text-slate-600 text-xs mb-0.5" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Pages</p>
+            <p className="text-white" style={{ fontFamily: 'Outfit, sans-serif' }}>{pageCount}</p>
+          </div>
+          <div className="text-center">
+            <p className="text-slate-600 text-xs mb-0.5" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Budget</p>
+            <p className="text-[#C9A961]" style={{ fontFamily: 'Outfit, sans-serif' }}>{screenplay.budget_range}</p>
           </div>
         </div>
 
-        {/* Writer */}
-        <div className="px-6 py-4 bg-black/10 border-t border-[#C9A961]/10">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#C9A961] to-[#8B6914] flex items-center justify-center text-black font-bold text-lg" style={{ fontFamily: 'Bebas Neue, sans-serif' }}>
-                {screenplay.writer?.charAt(0)}
-              </div>
-              <div>
-                <p className="text-white font-medium" style={{ fontFamily: 'Outfit, sans-serif' }}>{screenplay.writer}</p>
-                <p className="text-slate-500 text-xs uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Writer</p>
-              </div>
+        {/* Right - Writer & Action */}
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#C9A961] to-[#8B6914] flex items-center justify-center text-black font-bold text-sm" style={{ fontFamily: 'Bebas Neue, sans-serif' }}>
+              {writerName.charAt(0)}
             </div>
-            <motion.button
-              onClick={handleAccess}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="px-5 py-2.5 bg-[#C9A961] text-black rounded-lg text-sm font-semibold hover:bg-[#D4B872] transition-colors flex items-center gap-2 uppercase tracking-wider"
-              style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-            >
-              <Lock className="w-4 h-4" />Request
-            </motion.button>
+            <p className="text-white text-sm font-medium hidden lg:block" style={{ fontFamily: 'Outfit, sans-serif' }}>{writerName}</p>
           </div>
+          <button
+            onClick={handleRequest}
+            className="px-4 py-2 bg-[#C9A961] hover:bg-[#D4B872] text-black rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 uppercase tracking-wider"
+            style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+          >
+            <Lock className="w-3 h-3" /> Request
+          </button>
         </div>
-      </motion.div>
-    </TiltCard>
+      </div>
+    </motion.div>
   );
 };
 
