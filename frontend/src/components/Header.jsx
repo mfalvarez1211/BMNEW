@@ -77,18 +77,18 @@ const Header = () => {
           </Link>
 
           {/* Center Navigation */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden md:flex items-center gap-2">
             {navItems.map((item) => (
               <Link
                 key={item.path}
                 to={item.path}
                 data-testid={`nav-${item.name.toLowerCase()}`}
-                className={`px-5 py-2 text-sm uppercase tracking-wider transition-colors rounded-lg ${
+                className={`px-6 py-2.5 text-base font-semibold uppercase tracking-[0.15em] transition-all duration-300 rounded-lg border ${
                   isActive(item.path)
-                    ? "text-[#C9A961] bg-[#C9A961]/10"
-                    : "text-slate-400 hover:text-[#C9A961] hover:bg-[#C9A961]/5"
+                    ? "text-[#C9A961] bg-[#C9A961]/15 border-[#C9A961]/30"
+                    : "text-white/90 hover:text-[#C9A961] hover:bg-[#C9A961]/10 border-transparent hover:border-[#C9A961]/20"
                 }`}
-                style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+                style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.15em' }}
               >
                 {item.name}
               </Link>
@@ -204,19 +204,19 @@ const Header = () => {
               exit={{ opacity: 0, height: 0 }}
               className="md:hidden bg-[#0a0a0a] border-t border-[#C9A961]/10"
             >
-              <nav className="px-4 py-4 space-y-1">
+              <nav className="px-4 py-4 space-y-2">
                 {navItems.map((item) => (
                   <Link
                     key={item.path}
                     to={item.path}
                     data-testid={`mobile-nav-${item.name.toLowerCase()}`}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`block px-4 py-3 text-base font-medium rounded-lg uppercase tracking-wider ${
+                    className={`block px-5 py-4 text-lg font-semibold rounded-lg uppercase tracking-[0.15em] border ${
                       isActive(item.path)
-                        ? "text-[#C9A961] bg-[#C9A961]/10"
-                        : "text-slate-400 hover:text-[#C9A961] hover:bg-[#C9A961]/5"
+                        ? "text-[#C9A961] bg-[#C9A961]/15 border-[#C9A961]/30"
+                        : "text-white/90 hover:text-[#C9A961] hover:bg-[#C9A961]/10 border-transparent"
                     }`}
-                    style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+                    style={{ fontFamily: 'Bebas Neue, sans-serif' }}
                   >
                     {item.name}
                   </Link>
