@@ -110,14 +110,14 @@ const TrailersPage = () => {
 
           <div className="relative z-10 h-full flex items-center px-8 md:px-16">
             <motion.div className="max-w-2xl" initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2 }}>
-              <motion.span className="inline-flex items-center gap-2 px-4 py-2 bg-[#C9A961]/20 border border-[#C9A961]/30 rounded-full text-[#C9A961] text-sm font-medium mb-6" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 }}>
+              <motion.span className="inline-flex items-center gap-2 px-4 py-2 bg-[#C9A961]/20 border border-[#C9A961]/30 rounded-full text-[#C9A961] text-sm font-medium mb-6 uppercase tracking-[0.2em]" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 }} style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
                 <Sparkles className="w-4 h-4" />Featured Trailer
               </motion.span>
               <TextReveal delay={0.4}>
-                <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-white mb-4 leading-[1.1]">{featuredTrailer.title}</h1>
+                <h1 className="text-5xl md:text-6xl lg:text-7xl text-white mb-4 leading-[1.1]" style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}>{featuredTrailer.title}</h1>
               </TextReveal>
-              <motion.p className="text-slate-400 text-lg leading-relaxed mb-6 line-clamp-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>{featuredTrailer.logline}</motion.p>
-              <motion.div className="flex items-center gap-6 text-sm text-slate-400 mb-8" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }}>
+              <motion.p className="text-slate-400 text-lg leading-relaxed mb-6 line-clamp-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} style={{ fontFamily: 'Outfit, sans-serif' }}>{featuredTrailer.logline}</motion.p>
+              <motion.div className="flex items-center gap-6 text-sm text-slate-400 mb-8" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }} style={{ fontFamily: 'Outfit, sans-serif' }}>
                 <span className="flex items-center gap-2"><Clock className="w-4 h-4 text-[#C9A961]" />{featuredTrailer.duration}</span>
                 <span className="flex items-center gap-2"><Eye className="w-4 h-4 text-[#C9A961]" />{featuredTrailer.views?.toLocaleString() || "10K"} views</span>
                 <span className="px-3 py-1 bg-[#C9A961]/20 rounded-full text-[#C9A961] text-xs font-medium">{featuredTrailer.category}</span>
@@ -125,7 +125,7 @@ const TrailersPage = () => {
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}>
                 <MagneticButton>
                   <Link to={`/trailers/${featuredTrailer.id}`}>
-                    <Button className="bg-[#C9A961] text-black hover:bg-[#D4B872] px-8 py-6 rounded-full font-bold text-lg flex items-center gap-3 group">
+                    <Button className="bg-[#C9A961] text-black hover:bg-[#D4B872] px-8 py-6 rounded-full font-bold text-lg flex items-center gap-3 group uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
                       <Play className="w-6 h-6 fill-black group-hover:scale-110 transition-transform" />Watch Trailer
                     </Button>
                   </Link>
@@ -144,7 +144,8 @@ const TrailersPage = () => {
               <motion.button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-6 py-3 rounded-full font-medium transition-all ${selectedCategory === cat ? "bg-[#C9A961] text-black" : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"}`}
+                className={`px-6 py-3 rounded-full font-medium transition-all uppercase tracking-wider ${selectedCategory === cat ? "bg-[#C9A961] text-black" : "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"}`}
+                style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: '0.85rem' }}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
@@ -163,11 +164,11 @@ const TrailersPage = () => {
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-between mb-12">
             <TextReveal>
-              <h2 className="text-4xl md:text-5xl font-black text-white">
+              <h2 className="text-4xl md:text-5xl text-white" style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}>
                 {selectedCategory === "All" ? "All Trailers" : selectedCategory}
               </h2>
             </TextReveal>
-            <motion.span className="text-slate-500" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <motion.span className="text-slate-500" initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ fontFamily: 'Outfit, sans-serif' }}>
               {filteredTrailers.length} trailers
             </motion.span>
           </div>
@@ -229,9 +230,9 @@ const TrailerCard = ({ trailer }) => {
           </div>
 
           <div className="p-6">
-            <h3 className="text-xl font-bold text-white mb-2 group-hover:text-[#C9A961] transition-colors">{trailer.title}</h3>
-            <p className="text-slate-500 text-sm line-clamp-2 mb-4">{trailer.logline}</p>
-            <div className="flex items-center justify-between text-xs text-slate-500">
+            <h3 className="text-xl text-white mb-2 group-hover:text-[#C9A961] transition-colors" style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}>{trailer.title}</h3>
+            <p className="text-slate-500 text-sm line-clamp-2 mb-4" style={{ fontFamily: 'Outfit, sans-serif' }}>{trailer.logline}</p>
+            <div className="flex items-center justify-between text-xs text-slate-500" style={{ fontFamily: 'Outfit, sans-serif' }}>
               <span className="flex items-center gap-1"><Eye className="w-3 h-3" />{trailer.views?.toLocaleString() || "10K"} views</span>
               <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{trailer.release_date || "Coming Soon"}</span>
             </div>

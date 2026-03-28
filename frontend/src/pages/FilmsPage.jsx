@@ -179,27 +179,27 @@ const HeroSection = ({ film, isInWatchlist, onWatchlistToggle }) => {
 
       <motion.div className="relative z-10 h-full flex items-center px-8 md:px-16" style={{ opacity }}>
         <motion.div className="max-w-2xl" initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2 }}>
-          <motion.span className="inline-flex items-center gap-2 px-4 py-2 bg-[#C9A961]/20 border border-[#C9A961]/30 rounded-full text-[#C9A961] text-sm font-medium mb-6" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 }}>
+          <motion.span className="inline-flex items-center gap-2 px-4 py-2 bg-[#C9A961]/20 border border-[#C9A961]/30 rounded-full text-[#C9A961] text-sm font-medium mb-6 uppercase tracking-[0.2em]" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 }} style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
             <Sparkles className="w-4 h-4" />Featured Film
           </motion.span>
           <TextReveal delay={0.4}>
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-white mb-4 leading-[1.1]">{film.title}</h1>
+            <h1 className="text-5xl md:text-6xl lg:text-7xl text-white mb-4 leading-[1.1]" style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}>{film.title}</h1>
           </TextReveal>
-          <motion.div className="flex items-center gap-4 text-sm text-slate-300 mb-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>
+          <motion.div className="flex items-center gap-4 text-sm text-slate-300 mb-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} style={{ fontFamily: 'Outfit, sans-serif' }}>
             {film.rating > 0 && <span className="flex items-center gap-1.5 text-[#C9A961] font-semibold"><Star className="w-4 h-4 fill-[#C9A961]" />{film.rating.toFixed(1)}</span>}
             <span>{film.year}</span>
             <span className="flex items-center gap-1"><Clock className="w-4 h-4" />{film.duration}</span>
             <span className="px-3 py-1 bg-white/10 rounded-full text-xs">{film.genre?.[0]}</span>
           </motion.div>
-          <motion.p className="text-slate-400 text-lg leading-relaxed mb-8 line-clamp-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }}>{film.synopsis}</motion.p>
+          <motion.p className="text-slate-400 text-lg leading-relaxed mb-8 line-clamp-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }} style={{ fontFamily: 'Outfit, sans-serif' }}>{film.synopsis}</motion.p>
           <motion.div className="flex items-center gap-4" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}>
             <Link to={`/films/${film.id}`}>
-              <Button className="bg-[#C9A961] text-black hover:bg-[#D4B872] px-8 py-6 rounded-full font-bold text-base flex items-center gap-2 group">
+              <Button className="bg-[#C9A961] text-black hover:bg-[#D4B872] px-8 py-6 rounded-full font-bold text-base flex items-center gap-2 group uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
                 <Play className="w-5 h-5 fill-black group-hover:scale-110 transition-transform" />Play Now
               </Button>
             </Link>
             <Link to={`/films/${film.id}`}>
-              <Button variant="outline" className="bg-white/10 backdrop-blur-sm border-white/20 text-white hover:bg-white/20 px-6 py-6 rounded-full font-semibold flex items-center gap-2">
+              <Button variant="outline" className="bg-white/10 backdrop-blur-sm border-white/20 text-white hover:bg-white/20 px-6 py-6 rounded-full font-semibold flex items-center gap-2 uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
                 <Info className="w-5 h-5" />More Info
               </Button>
             </Link>
@@ -246,12 +246,12 @@ const CategoryRow = ({ title, films, showRank, watchlist, onWatchlistToggle, del
       <div className="px-8 md:px-16 mb-6">
         {showRank ? (
           <div className="flex items-center gap-4">
-            <h2 className="text-3xl md:text-4xl font-black"><span className="text-[#C9A961]">TOP 10</span> <span className="text-white">This Week</span></h2>
+            <h2 className="text-3xl md:text-4xl" style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}><span className="text-[#C9A961]">TOP 10</span> <span className="text-white">This Week</span></h2>
             <div className="h-8 w-px bg-[#C9A961]/30" />
-            <span className="text-sm text-slate-500">Most watched films</span>
+            <span className="text-sm text-slate-500" style={{ fontFamily: 'Outfit, sans-serif' }}>Most watched films</span>
           </div>
         ) : (
-          <h2 className="text-2xl md:text-3xl font-bold text-white flex items-center gap-3 group-hover/row:text-[#C9A961] transition-colors">
+          <h2 className="text-2xl md:text-3xl text-white flex items-center gap-3 group-hover/row:text-[#C9A961] transition-colors" style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}>
             {title}
             <ChevronRight className="w-6 h-6 text-slate-600 opacity-0 group-hover/row:opacity-100 group-hover/row:translate-x-1 transition-all" />
           </h2>
@@ -375,8 +375,8 @@ const FilmCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
             <AnimatePresence>
               {isExpanded && (
                 <motion.div className="flex-shrink-0 bg-gradient-to-r from-[#0a0a0a] to-[#111] p-5 flex flex-col justify-center" style={{ width: expandedExtraWidth }} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.3 }}>
-                  <h3 className="font-bold text-white text-xl mb-3 line-clamp-2">{film.title}</h3>
-                  <div className="flex items-center gap-3 text-sm text-slate-400 mb-3">
+                  <h3 className="text-white text-xl mb-3 line-clamp-2" style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}>{film.title}</h3>
+                  <div className="flex items-center gap-3 text-sm text-slate-400 mb-3" style={{ fontFamily: 'Outfit, sans-serif' }}>
                     <span className="text-[#C9A961] font-semibold">{film.year}</span>
                     <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{film.duration}</span>
                   </div>
@@ -384,17 +384,17 @@ const FilmCard = ({ film, rank, isInWatchlist, onWatchlistToggle }) => {
                     <div className="flex items-center gap-2 mb-3">
                       <Star className="w-5 h-5 fill-[#C9A961] text-[#C9A961]" />
                       <span className="font-bold text-lg text-[#C9A961]">{film.rating.toFixed(1)}</span>
-                      <span className="text-slate-500 text-sm">/ 10</span>
+                      <span className="text-slate-500 text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>/ 10</span>
                     </div>
                   )}
                   <div className="flex flex-wrap gap-2 mb-4">
-                    {film.genre?.slice(0, 3).map((g) => (<span key={g} className="px-2.5 py-1 text-xs bg-white/10 text-slate-300 rounded-full">{g}</span>))}
+                    {film.genre?.slice(0, 3).map((g) => (<span key={g} className="px-2.5 py-1 text-xs bg-white/10 text-slate-300 rounded-full" style={{ fontFamily: 'Outfit, sans-serif' }}>{g}</span>))}
                   </div>
-                  {film.synopsis && <p className="text-sm text-slate-400 line-clamp-3 mb-5">{film.synopsis}</p>}
+                  {film.synopsis && <p className="text-sm text-slate-400 line-clamp-3 mb-5" style={{ fontFamily: 'Outfit, sans-serif' }}>{film.synopsis}</p>}
                   <div className="flex flex-col gap-2 mt-auto">
-                    <Link to={`/films/${film.id}`}><motion.button className="w-full flex items-center justify-center gap-2 bg-[#C9A961] text-black font-semibold py-3 rounded-lg" whileHover={{ scale: 1.02 }}><Play className="w-5 h-5 fill-black" /> Play Now</motion.button></Link>
+                    <Link to={`/films/${film.id}`}><motion.button className="w-full flex items-center justify-center gap-2 bg-[#C9A961] text-black font-semibold py-3 rounded-lg uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }} whileHover={{ scale: 1.02 }}><Play className="w-5 h-5 fill-black" /> Play Now</motion.button></Link>
                     <div className="flex gap-2">
-                      <Link to={`/films/${film.id}`} className="flex-1"><motion.button className="w-full flex items-center justify-center gap-2 bg-white/10 text-white py-2.5 rounded-lg border border-white/10" whileHover={{ scale: 1.02 }}><Info className="w-4 h-4" /> Info</motion.button></Link>
+                      <Link to={`/films/${film.id}`} className="flex-1"><motion.button className="w-full flex items-center justify-center gap-2 bg-white/10 text-white py-2.5 rounded-lg border border-white/10 uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: '0.75rem' }} whileHover={{ scale: 1.02 }}><Info className="w-4 h-4" /> Info</motion.button></Link>
                       <motion.button onClick={(e) => { e.preventDefault(); e.stopPropagation(); onWatchlistToggle(e); }} className={`px-4 py-2.5 rounded-lg border ${isInWatchlist ? "bg-[#C9A961] text-black border-[#C9A961]" : "bg-white/10 text-white border-white/10"}`} whileHover={{ scale: 1.02 }}>{isInWatchlist ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}</motion.button>
                     </div>
                   </div>

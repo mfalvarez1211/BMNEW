@@ -130,15 +130,15 @@ const ScreenplaysPage = () => {
         <div className="max-w-7xl mx-auto relative">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div>
-              <motion.span className="inline-flex items-center gap-2 px-4 py-2 bg-[#C9A961]/20 border border-[#C9A961]/30 rounded-full text-[#C9A961] text-sm font-medium mb-6" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+              <motion.span className="inline-flex items-center gap-2 px-4 py-2 bg-[#C9A961]/20 border border-[#C9A961]/30 rounded-full text-[#C9A961] text-sm font-medium mb-6 uppercase tracking-[0.2em]" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
                 <Sparkles className="w-4 h-4" />Screenplay Marketplace
               </motion.span>
               <TextReveal>
-                <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-white mb-6 leading-[1.1]">
+                <h1 className="text-5xl md:text-6xl lg:text-7xl text-white mb-6 leading-[1.1]" style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}>
                   Discover<br /><span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C9A961] to-[#E8D5A3]">Tomorrow's</span> Stories
                 </h1>
               </TextReveal>
-              <motion.p className="text-xl text-slate-400 mb-8 leading-relaxed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
+              <motion.p className="text-xl text-slate-400 mb-8 leading-relaxed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} style={{ fontFamily: 'Outfit, sans-serif' }}>
                 Connect with emerging screenwriters. Acquire acquisition-ready scripts across all genres.
               </motion.p>
 
@@ -147,8 +147,8 @@ const ScreenplaysPage = () => {
                 {stats.map((stat, i) => (
                   <div key={stat.label} className="text-center">
                     <stat.icon className="w-6 h-6 text-[#C9A961] mx-auto mb-2" />
-                    <p className="text-3xl font-black text-white"><Counter value={stat.value} suffix="+" /></p>
-                    <p className="text-sm text-slate-500">{stat.label}</p>
+                    <p className="text-3xl text-white" style={{ fontFamily: 'Bebas Neue, sans-serif' }}><Counter value={stat.value} suffix="+" /></p>
+                    <p className="text-sm text-slate-500" style={{ fontFamily: 'Outfit, sans-serif' }}>{stat.label}</p>
                   </div>
                 ))}
               </motion.div>
@@ -157,7 +157,7 @@ const ScreenplaysPage = () => {
             {/* Search Card */}
             <motion.div className="relative" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }}>
               <div className="bg-[#111] border border-white/10 rounded-3xl p-8">
-                <h3 className="text-2xl font-bold text-white mb-6">Find Scripts</h3>
+                <h3 className="text-2xl text-white mb-6" style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}>Find Scripts</h3>
                 
                 <div className="relative mb-6">
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
@@ -167,6 +167,7 @@ const ScreenplaysPage = () => {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search by title or keyword..."
                     className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-4 text-white placeholder-slate-500 focus:outline-none focus:border-[#C9A961]/50"
+                    style={{ fontFamily: 'Outfit, sans-serif' }}
                   />
                 </div>
 
@@ -199,11 +200,11 @@ const ScreenplaysPage = () => {
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-between mb-12">
             <TextReveal>
-              <h2 className="text-3xl md:text-4xl font-bold text-white">
+              <h2 className="text-3xl md:text-4xl text-white" style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}>
                 {searchQuery || selectedGenre !== "All" || selectedFormat !== "All" ? "Search Results" : "Featured Scripts"}
               </h2>
             </TextReveal>
-            <motion.span className="text-slate-500" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <motion.span className="text-slate-500" initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ fontFamily: 'Outfit, sans-serif' }}>
               {filteredScreenplays.length} scripts
             </motion.span>
           </div>
@@ -232,14 +233,14 @@ const ScreenplaysPage = () => {
         <motion.div className="absolute inset-0" style={{ background: "radial-gradient(circle at 50% 50%, rgba(201,169,97,0.1) 0%, transparent 70%)" }} animate={{ scale: [1, 1.2, 1] }} transition={{ duration: 10, repeat: Infinity }} />
         <div className="max-w-3xl mx-auto text-center relative">
           <TextReveal>
-            <h2 className="text-4xl md:text-5xl font-black text-white mb-6">Are You a Writer?</h2>
+            <h2 className="text-4xl md:text-5xl text-white mb-6" style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}>Are You a Writer?</h2>
           </TextReveal>
-          <motion.p className="text-xl text-slate-400 mb-10" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}>
+          <motion.p className="text-xl text-slate-400 mb-10" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} style={{ fontFamily: 'Outfit, sans-serif' }}>
             Submit your screenplay to our marketplace and connect with producers worldwide.
           </motion.p>
           <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
             <Link to="/auth?mode=register">
-              <Button className="bg-[#C9A961] text-black hover:bg-[#D4B872] px-10 py-6 rounded-full font-bold text-lg">
+              <Button className="bg-[#C9A961] text-black hover:bg-[#D4B872] px-10 py-6 rounded-full font-bold text-lg uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
                 Submit Your Script
               </Button>
             </Link>

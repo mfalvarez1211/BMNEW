@@ -152,10 +152,10 @@ const AuthPage = () => {
 
             <div className="bg-[#0a0a0a]/80 backdrop-blur-2xl rounded-3xl p-8 border border-white/5">
               <div className="text-center mb-8">
-                <h1 className="text-2xl font-bold text-white mb-2">
+                <h1 className="text-2xl text-white mb-2" style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}>
                   {mode === "login" ? "Sign In" : "Create Account"}
                 </h1>
-                <p className="text-slate-500">
+                <p className="text-slate-500" style={{ fontFamily: 'Outfit, sans-serif' }}>
                   {mode === "login" 
                     ? "Enter your credentials to continue" 
                     : "Start your 14-day free trial"}
@@ -246,7 +246,8 @@ const AuthPage = () => {
                   type="submit"
                   data-testid="auth-submit-btn"
                   disabled={loading}
-                  className="w-full py-6 bg-gradient-to-r from-rose-500 via-pink-500 to-purple-600 text-white hover:opacity-90 rounded-xl font-semibold text-base flex items-center justify-center gap-2 shadow-lg shadow-rose-500/25 transition-all"
+                  className="w-full py-6 bg-[#C9A961] text-black hover:bg-[#D4B872] rounded-xl font-semibold text-base flex items-center justify-center gap-2 shadow-lg shadow-[#C9A961]/25 transition-all uppercase tracking-wider"
+                  style={{ fontFamily: 'Space Grotesk, sans-serif' }}
                 >
                   {loading ? (
                     "Please wait..."

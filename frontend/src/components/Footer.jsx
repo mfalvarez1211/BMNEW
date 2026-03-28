@@ -17,14 +17,14 @@ const Footer = () => {
                 className="h-12 w-auto object-contain"
               />
             </Link>
-            <p className="text-sm text-slate-500 leading-relaxed">
+            <p className="text-sm text-slate-500 leading-relaxed" style={{ fontFamily: 'Outfit, sans-serif' }}>
               Where Stories Stream and Futures Begin.
             </p>
           </div>
 
           {/* Platform */}
           <div>
-            <h4 className="text-sm font-semibold text-[#C9A961] uppercase tracking-wider mb-4">
+            <h4 className="text-sm text-[#C9A961] uppercase tracking-[0.2em] mb-4" style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: '1rem' }}>
               Platform
             </h4>
             <ul className="space-y-2">
@@ -33,6 +33,7 @@ const Footer = () => {
                   to="/films"
                   data-testid="footer-films"
                   className="text-sm text-slate-500 hover:text-[#C9A961] transition-colors"
+                  style={{ fontFamily: 'Outfit, sans-serif' }}
                 >
                   Browse Films
                 </Link>
@@ -42,6 +43,7 @@ const Footer = () => {
                   to="/trailers"
                   data-testid="footer-trailers"
                   className="text-sm text-slate-500 hover:text-[#C9A961] transition-colors"
+                  style={{ fontFamily: 'Outfit, sans-serif' }}
                 >
                   Watch Trailers
                 </Link>
@@ -51,6 +53,7 @@ const Footer = () => {
                   to="/screenplays"
                   data-testid="footer-screenplays"
                   className="text-sm text-slate-500 hover:text-[#C9A961] transition-colors"
+                  style={{ fontFamily: 'Outfit, sans-serif' }}
                 >
                   Screenplay Marketplace
                 </Link>
@@ -60,7 +63,7 @@ const Footer = () => {
 
           {/* Industry */}
           <div>
-            <h4 className="text-sm font-semibold text-[#C9A961] uppercase tracking-wider mb-4">
+            <h4 className="text-sm text-[#C9A961] uppercase tracking-[0.2em] mb-4" style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: '1rem' }}>
               Industry
             </h4>
             <ul className="space-y-2">
@@ -69,6 +72,7 @@ const Footer = () => {
                   to="/screenplays"
                   data-testid="footer-producer-access"
                   className="text-sm text-slate-500 hover:text-[#C9A961] transition-colors"
+                  style={{ fontFamily: 'Outfit, sans-serif' }}
                 >
                   Producer Access
                 </Link>
@@ -78,12 +82,13 @@ const Footer = () => {
                   to="/auth?mode=register"
                   data-testid="footer-submit-screenplay"
                   className="text-sm text-slate-500 hover:text-[#C9A961] transition-colors"
+                  style={{ fontFamily: 'Outfit, sans-serif' }}
                 >
                   Submit Screenplay
                 </Link>
               </li>
               <li>
-                <span className="text-sm text-slate-500">
+                <span className="text-sm text-slate-500" style={{ fontFamily: 'Outfit, sans-serif' }}>
                   Acquisition Info
                 </span>
               </li>
@@ -92,7 +97,7 @@ const Footer = () => {
 
           {/* Company */}
           <div>
-            <h4 className="text-sm font-semibold text-[#C9A961] uppercase tracking-wider mb-4">
+            <h4 className="text-sm text-[#C9A961] uppercase tracking-[0.2em] mb-4" style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: '1rem' }}>
               Company
             </h4>
             <ul className="space-y-2">
@@ -101,6 +106,7 @@ const Footer = () => {
                   to="/about"
                   data-testid="footer-about"
                   className="text-sm text-slate-500 hover:text-[#C9A961] transition-colors"
+                  style={{ fontFamily: 'Outfit, sans-serif' }}
                 >
                   About Block Moon
                 </Link>
@@ -110,6 +116,7 @@ const Footer = () => {
                   to="/contact"
                   data-testid="footer-contact"
                   className="text-sm text-slate-500 hover:text-[#C9A961] transition-colors"
+                  style={{ fontFamily: 'Outfit, sans-serif' }}
                 >
                   Contact
                 </Link>
@@ -119,6 +126,7 @@ const Footer = () => {
                   to="/terms"
                   data-testid="footer-terms"
                   className="text-sm text-slate-500 hover:text-[#C9A961] transition-colors"
+                  style={{ fontFamily: 'Outfit, sans-serif' }}
                 >
                   Terms of Service
                 </Link>
@@ -128,6 +136,7 @@ const Footer = () => {
                   to="/privacy"
                   data-testid="footer-privacy"
                   className="text-sm text-slate-500 hover:text-[#C9A961] transition-colors"
+                  style={{ fontFamily: 'Outfit, sans-serif' }}
                 >
                   Privacy Policy
                 </Link>
@@ -137,10 +146,10 @@ const Footer = () => {
         </div>
 
         <div className="border-t border-[#C9A961]/10 mt-10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-slate-600" style={{ fontFamily: 'Outfit, sans-serif' }}>
             © {new Date().getFullYear()} Block Moon Studio. All rights reserved.
           </p>
-          <p className="text-xs text-[#C9A961]/60">
+          <p className="text-xs text-[#C9A961]/60" style={{ fontFamily: 'Outfit, sans-serif' }}>
             An AEM Company · Stream bold cinema. Discover tomorrow's productions.
           </p>
         </div>

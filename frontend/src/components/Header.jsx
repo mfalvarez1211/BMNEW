@@ -83,11 +83,12 @@ const Header = () => {
                 key={item.path}
                 to={item.path}
                 data-testid={`nav-${item.name.toLowerCase()}`}
-                className={`px-5 py-2 text-sm font-medium transition-colors rounded-lg ${
+                className={`px-5 py-2 text-sm uppercase tracking-wider transition-colors rounded-lg ${
                   isActive(item.path)
                     ? "text-[#C9A961] bg-[#C9A961]/10"
                     : "text-slate-400 hover:text-[#C9A961] hover:bg-[#C9A961]/5"
                 }`}
+                style={{ fontFamily: 'Space Grotesk, sans-serif' }}
               >
                 {item.name}
               </Link>
@@ -115,10 +116,10 @@ const Header = () => {
                     data-testid="account-button"
                     className="flex items-center gap-2 text-slate-300 hover:text-[#C9A961] hover:bg-[#C9A961]/10 rounded-lg px-3"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-[#C9A961]/20 flex items-center justify-center text-[#C9A961] font-semibold text-sm border border-[#C9A961]/30">
+                    <div className="w-8 h-8 rounded-lg bg-[#C9A961]/20 flex items-center justify-center text-[#C9A961] font-semibold text-sm border border-[#C9A961]/30" style={{ fontFamily: 'Bebas Neue, sans-serif' }}>
                       {user.name?.charAt(0).toUpperCase()}
                     </div>
-                    <span className="hidden lg:block text-sm">{user.name}</span>
+                    <span className="hidden lg:block text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>{user.name}</span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
@@ -126,13 +127,14 @@ const Header = () => {
                   className="w-56 bg-[#0a0a0a]/98 backdrop-blur-xl border-[#C9A961]/20 rounded-xl"
                 >
                   <div className="px-3 py-3 border-b border-[#C9A961]/10">
-                    <p className="text-sm font-medium text-[#C9A961]">{user.name}</p>
-                    <p className="text-xs text-slate-500">{user.email}</p>
+                    <p className="text-sm font-medium text-[#C9A961]" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>{user.name}</p>
+                    <p className="text-xs text-slate-500" style={{ fontFamily: 'Outfit, sans-serif' }}>{user.email}</p>
                   </div>
                   <DropdownMenuItem
                     data-testid="profile-menu-item"
                     onClick={() => navigate("/profile")}
                     className="cursor-pointer text-slate-300 hover:text-[#C9A961] focus:text-[#C9A961] focus:bg-[#C9A961]/5 rounded-lg m-1"
+                    style={{ fontFamily: 'Outfit, sans-serif' }}
                   >
                     Profile
                   </DropdownMenuItem>
@@ -140,6 +142,7 @@ const Header = () => {
                     data-testid="watchlist-menu-item"
                     onClick={() => navigate("/profile?tab=watchlist")}
                     className="cursor-pointer text-slate-300 hover:text-[#C9A961] focus:text-[#C9A961] focus:bg-[#C9A961]/5 rounded-lg m-1"
+                    style={{ fontFamily: 'Outfit, sans-serif' }}
                   >
                     My Watchlist
                   </DropdownMenuItem>
@@ -148,6 +151,7 @@ const Header = () => {
                     data-testid="logout-menu-item"
                     onClick={logout}
                     className="cursor-pointer text-red-400 hover:text-red-300 focus:text-red-300 focus:bg-red-500/10 rounded-lg m-1"
+                    style={{ fontFamily: 'Outfit, sans-serif' }}
                   >
                     Sign Out
                   </DropdownMenuItem>
@@ -159,7 +163,8 @@ const Header = () => {
                   <Button
                     data-testid="header-signin-btn"
                     variant="ghost"
-                    className="text-slate-400 hover:text-[#C9A961] hover:bg-[#C9A961]/10 rounded-lg px-4 hidden sm:flex text-sm"
+                    className="text-slate-400 hover:text-[#C9A961] hover:bg-[#C9A961]/10 rounded-lg px-4 hidden sm:flex text-sm uppercase tracking-wider"
+                    style={{ fontFamily: 'Space Grotesk, sans-serif' }}
                   >
                     Sign In
                   </Button>
@@ -167,7 +172,8 @@ const Header = () => {
                 <Link to="/auth?mode=register">
                   <Button
                     data-testid="header-trial-btn"
-                    className="bg-[#C9A961] text-black hover:bg-[#D4B872] rounded-lg px-5 py-2 font-semibold text-sm flex items-center gap-1.5"
+                    className="bg-[#C9A961] text-black hover:bg-[#D4B872] rounded-lg px-5 py-2 font-semibold text-sm uppercase tracking-wider flex items-center gap-1.5"
+                    style={{ fontFamily: 'Space Grotesk, sans-serif' }}
                   >
                     Start Free Trial
                     <ChevronRight className="w-4 h-4" />
@@ -205,11 +211,12 @@ const Header = () => {
                     to={item.path}
                     data-testid={`mobile-nav-${item.name.toLowerCase()}`}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`block px-4 py-3 text-base font-medium rounded-lg ${
+                    className={`block px-4 py-3 text-base font-medium rounded-lg uppercase tracking-wider ${
                       isActive(item.path)
                         ? "text-[#C9A961] bg-[#C9A961]/10"
                         : "text-slate-400 hover:text-[#C9A961] hover:bg-[#C9A961]/5"
                     }`}
+                    style={{ fontFamily: 'Space Grotesk, sans-serif' }}
                   >
                     {item.name}
                   </Link>
@@ -220,14 +227,16 @@ const Header = () => {
                     <Link
                       to="/auth"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="block px-4 py-3 text-slate-400 hover:text-[#C9A961] rounded-lg"
+                      className="block px-4 py-3 text-slate-400 hover:text-[#C9A961] rounded-lg uppercase tracking-wider"
+                      style={{ fontFamily: 'Space Grotesk, sans-serif' }}
                     >
                       Sign In
                     </Link>
                     <Link
                       to="/auth?mode=register"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="block px-4 py-3 bg-[#C9A961] text-black font-semibold rounded-lg text-center"
+                      className="block px-4 py-3 bg-[#C9A961] text-black font-semibold rounded-lg text-center uppercase tracking-wider"
+                      style={{ fontFamily: 'Space Grotesk, sans-serif' }}
                     >
                       Start Free Trial
                     </Link>
@@ -267,10 +276,11 @@ const Header = () => {
                     placeholder="Search films, trailers, screenplays..."
                     autoFocus
                     className="w-full bg-[#111] border border-[#C9A961]/20 rounded-xl pl-14 pr-5 py-4 text-lg text-white placeholder-slate-600 focus:outline-none focus:border-[#C9A961]/50 transition-colors"
+                    style={{ fontFamily: 'Outfit, sans-serif' }}
                   />
                 </div>
               </form>
-              <p className="text-center text-slate-600 mt-4 text-sm">
+              <p className="text-center text-slate-600 mt-4 text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>
                 Press Enter to search
               </p>
             </motion.div>
