@@ -1,152 +1,135 @@
 {
-  "brand_identity": {
-    "name": "Block Moon Studio",
-    "ethos": "Where Cinema Meets Acquisition. A dark, premium void for storytellers and producers.",
-    "emotional_tone": "Cinematic, Professional, Exclusive, Immersive, Mystery",
-    "persona": "E1 - The Anti-AI Designer"
-  },
+  "theme": "dark",
   "typography": {
-    "font_family": {
-      "headings": "Playfair Display, serif",
-      "body": "DM Sans, sans-serif",
-      "mono": "JetBrains Mono, monospace"
+    "fonts": {
+      "headings": "Unbounded, sans-serif",
+      "body": "Manrope, sans-serif",
+      "mono_labels": "JetBrains Mono, monospace"
     },
-    "scale": {
-      "h1": "text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-none",
-      "h2": "text-4xl md:text-5xl font-semibold tracking-tight",
-      "h3": "text-2xl md:text-3xl font-medium",
-      "body": "text-base md:text-lg leading-relaxed text-slate-300",
-      "caption": "text-sm text-slate-500 uppercase tracking-widest"
+    "guidelines": {
+      "h1": "text-6xl md:text-8xl font-black tracking-tighter uppercase",
+      "h2": "text-4xl md:text-6xl font-bold tracking-tight",
+      "h3": "text-2xl md:text-3xl font-semibold tracking-tight",
+      "body": "text-base md:text-lg font-medium leading-relaxed tracking-wide text-[#EAEAEA]",
+      "eyebrow": "text-xs md:text-sm font-bold uppercase tracking-[0.2em] text-[#00E5FF]",
+      "numbers": "font-mono font-bold tracking-tight"
     }
   },
   "colors": {
     "background": {
-      "default": "#020204",
-      "paper": "#0A0A0C",
-      "surface": "#121214"
+      "base": "#050505",
+      "surface": "#0F0F11",
+      "surface_elevated": "rgba(15, 15, 17, 0.6)"
     },
     "text": {
-      "primary": "#F8FAFC",
-      "secondary": "#94A3B8",
-      "muted": "#475569"
+      "primary": "#FFFFFF",
+      "secondary": "#A0A0A5",
+      "muted": "#66666E"
     },
     "accent": {
-      "primary": "#E2E8F0",
-      "glow": "rgba(226, 232, 240, 0.5)",
-      "highlight": "#3B82F6",
-      "error": "#EF4444",
-      "success": "#10B981"
+      "primary": "#00E5FF",
+      "primary_glow": "rgba(0, 229, 255, 0.5)",
+      "secondary": "#7000FF",
+      "secondary_glow": "rgba(112, 0, 255, 0.5)",
+      "platinum": "#E5E4E2"
     },
-    "gradients": {
-      "hero_overlay": "linear-gradient(to top, #020204 10%, transparent 100%)",
-      "glass": "linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)"
+    "border": {
+      "subtle": "rgba(255, 255, 255, 0.1)",
+      "active": "rgba(0, 229, 255, 0.3)"
     }
   },
   "visual_enhancers": {
-    "glassmorphism": {
-      "default": "bg-black/40 backdrop-blur-xl border border-white/10",
-      "heavy": "bg-black/60 backdrop-blur-2xl border border-white/5 shadow-2xl"
-    },
-    "borders": {
-      "subtle": "border border-white/5",
-      "active": "border border-slate-400/30"
-    },
-    "shadows": {
-      "glow": "0 0 20px -5px rgba(226, 232, 240, 0.15)",
-      "card": "0 10px 30px -10px rgba(0, 0, 0, 0.5)"
-    },
-    "radius": {
-      "default": "rounded-lg",
-      "card": "rounded-xl",
-      "pill": "rounded-full"
-    }
+    "grain_overlay": "Fixed screen-sized div with pointer-events-none, opacity-10, and a base64 or SVG noise background. Gives a cinematic film grain mixed with digital static.",
+    "neural_grid_bg": "Subtle linear-gradient repeating background (1px lines every 40px) with 5% opacity white to simulate a high-tech AI node space.",
+    "glassmorphism": "bg-black/40 backdrop-blur-2xl border border-white/10. Used for sticky header, feature cards, and film poster overlays.",
+    "neon_glows": "Use drop-shadow-[0_0_15px_rgba(0,229,255,0.6)] on primary AI icons and CTA text hover states.",
+    "tracing_beam_border": "On the Premium Pricing Card, use a glowing linear-gradient border that implies active AI processing."
   },
-  "layout_strategies": {
-    "header": {
-      "structure": "flex items-center justify-between px-8 py-4 fixed top-0 w-full z-50 transition-all duration-300",
-      "style": "bg-gradient-to-b from-black/80 to-transparent backdrop-blur-sm",
-      "nav_items": ["Films", "Trailers", "Screenplays"],
-      "logo_position": "left",
-      "icons_position": "right"
-    },
-    "grids": {
-      "netflix_rail": "flex gap-4 overflow-x-auto pb-8 snap-x scrollbar-hide px-8",
-      "bento_grid": "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 px-8",
-      "screenplay_list": "grid grid-cols-1 gap-4 px-8 max-w-7xl mx-auto"
-    }
+  "component_guidelines": {
+    "Hero": "Full-height (min-h-screen) with a massive central animated title ('BLOCK MOON'). Parallax background image of digital circuits heavily darkened. Email signup input should have a sleek bottom-border that glows cyan on focus. No generic buttons - use a pill-shaped button with a cyber-cyan inner glow.",
+    "Stats": "Display as a horizontal strip. Numbers run up (count animation) using Framer Motion. Use 'JetBrains Mono' for numbers. Include a small pulsing 8px cyan dot (representing an active AI node) next to each stat label.",
+    "Film_Showcase": "Horizontal Scroll section using Framer Motion (sticky container + x-axis translation based on scroll progress). The items are 3D tilt cards containing cinematic film posters. Hovering a card calculates mouse position to apply rotateX and rotateY, making it feel like a physical glass case.",
+    "Features": "Bento Grid layout (Grid Mode A: The Tetris Grid). Mix col-span-8 and col-span-4. Cards feature 'Glassmorphism' styling. Icons should be Lucide React (Network, Cpu, Shield) with neon glows, floating gently via Framer Motion y-axis ping-pong.",
+    "Pricing": "Three vertical cards. The center 'Premium' card is scaled up slightly (scale-105) with a 'Tracing Beam' style border and a deep violet-to-cyan subtle background gradient (opacity-10). Basic and Industry cards are flat black with white/10 borders.",
+    "Icons": "Use lucide-react. Required icons: Network (AI nodes), Cpu (Processing), Play (VOD), ShieldCheck (Security), Globe (Access). Wrap icons in a container with a subtle cyan glow."
   },
-  "components": {
-    "buttons": {
-      "primary": "bg-slate-100 text-black hover:bg-white px-8 py-3 rounded-md font-medium transition-all shadow-[0_0_15px_rgba(255,255,255,0.3)] hover:shadow-[0_0_25px_rgba(255,255,255,0.5)]",
-      "secondary": "bg-white/10 text-white hover:bg-white/20 px-6 py-3 rounded-md backdrop-blur-md transition-all border border-white/10",
-      "ghost": "text-slate-400 hover:text-white transition-colors"
-    },
-    "cards": {
-      "film_poster": "relative aspect-[2/3] rounded-md overflow-hidden group cursor-pointer border border-white/5 hover:border-white/20 transition-all hover:scale-105",
-      "screenplay_card": "bg-white/5 p-6 rounded-lg border border-white/5 hover:border-white/10 transition-all hover:bg-white/[0.07] group relative overflow-hidden"
-    },
-    "inputs": {
-      "search": "bg-black/50 border border-white/10 text-white rounded-full px-4 py-2 focus:ring-1 focus:ring-slate-500 focus:border-slate-500 w-64 transition-all"
-    }
+  "grids_and_layouts": {
+    "section_spacing": "py-24 md:py-40 - massive breathing room between sections. Tension creates interest.",
+    "container": "max-w-7xl mx-auto px-6 md:px-12",
+    "bento_grid": "grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10. Never fill all rows symmetrically."
   },
-  "image_urls": {
-    "hero_backgrounds": [
+  "motion": {
+    "page_load": "Staggered fade-up of hero elements. Title letters reveal individually.",
+    "scroll_triggers": "Fade in and translate-y-10 for sections as they enter the viewport using framer-motion 'whileInView'.",
+    "micro_interactions": "Hovering buttons translates them up by 2px and intensifies their box-shadow glow. Icons rotate or scale slightly on parent hover."
+  },
+  "media": {
+    "image_urls": [
       {
-        "url": "https://images.unsplash.com/photo-1707391566232-e92263a08b6c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MTN8MHwxfHNlYXJjaHwxfHxjaW5lbWF0aWMlMjBmaWxtJTIwc3RpbGwlMjBzY2ktZmklMjBkcmFtYXxlbnwwfHx8fDE3NzE4MzUwODl8MA&ixlib=rb-4.1.0&q=85",
-        "desc": "Snowy field cinematic - Hero Banner"
+        "url": "https://images.pexels.com/photos/30547577/pexels-photo-30547577.jpeg",
+        "description": "Dynamic abstract digital circuits with vivid lights.",
+        "category": "hero_background"
       },
       {
-        "url": "https://images.unsplash.com/photo-1697564264886-3208e56eb4bf?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MTN8MHwxfHNlYXJjaHwzfHxjaW5lbWF0aWMlMjBmaWxtJTIwc3RpbGwlMjBzY2ktZmklMjBkcmFtYXxlbnwwfHx8fDE3NzE4MzUwODl8MA&ixlib=rb-4.1.0&q=85",
-        "desc": "Stage crowd cinematic - Feature Spotlight"
-      }
-    ],
-    "posters": [
-      {
-        "url": "https://images.pexels.com/photos/3137890/pexels-photo-3137890.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-        "desc": "Cinema hallway - Movie Poster Placeholder 1"
+        "url": "https://images.pexels.com/photos/23384400/pexels-photo-23384400.jpeg",
+        "description": "Professional cameraman backlit by warm light.",
+        "category": "film_poster",
+        "title": "The Creator"
       },
       {
-        "url": "https://images.pexels.com/photos/7900589/pexels-photo-7900589.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-        "desc": "Sci-fi characters - Movie Poster Placeholder 2"
-      }
-    ],
-    "textures": [
-      {
-        "url": "https://images.unsplash.com/photo-1770795263316-f302a878ee64?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzh8MHwxfHNlYXJjaHw0fHxhYnN0cmFjdCUyMGRhcmslMjB0ZXh0dXJlJTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3NzE4MzUwOTJ8MA&ixlib=rb-4.1.0&q=85",
-        "desc": "Dark texture - Background Overlay"
-      }
-    ],
-    "avatars": [
-      {
-        "url": "https://images.pexels.com/photos/30004324/pexels-photo-30004324.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-        "desc": "Professional woman - Producer Profile"
+        "url": "https://images.unsplash.com/photo-1707008441301-bc50ee81509c",
+        "description": "Man walking out of a movie theater at night.",
+        "category": "film_poster",
+        "title": "Nightwalk"
       },
       {
-        "url": "https://images.unsplash.com/photo-1672685667592-0392f458f46f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzN8MHwxfHNlYXJjaHwzfHxwcm9mZXNzaW9uYWwlMjBoZWFkc2hvdCUyMHBvcnRyYWl0fGVufDB8fHx8MTc3MTc2MDA2MXww&ixlib=rb-4.1.0&q=85",
-        "desc": "Man in hoodie - Writer Profile"
+        "url": "https://images.pexels.com/photos/33645190/pexels-photo-33645190.jpeg",
+        "description": "Dramatic portrait holding a film strip.",
+        "category": "film_poster",
+        "title": "Director's Cut"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1643677841226-d6427625f118",
+        "description": "Dark cinematic movie poster.",
+        "category": "film_poster",
+        "title": "Abyss"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1699152503395-e508b8824ed1",
+        "description": "Motorcycle driving down a street at night.",
+        "category": "film_poster",
+        "title": "Neon Drive"
       }
     ]
   },
-  "motion": {
-    "transitions": "transition-all duration-300 ease-out",
-    "hover_effects": "hover:scale-105 hover:shadow-xl",
-    "page_transition": "animate-in fade-in zoom-in-95 duration-500"
+  "3d_libraries": {
+    "recommendation": "Framer Motion is sufficient for this project's 3D tilt cards and horizontal scroll. Do not overcomplicate with React Three Fiber unless absolute custom geometry is needed.",
+    "tilt_logic": "Use framer-motion's useMotionValue, useSpring, and useTransform to map mouse position to rotateX (-10 to 10 deg) and rotateY (-10 to 10 deg)."
   },
-  "instructions_to_main_agent": {
-    "step_1": "Install 'lucide-react', 'framer-motion', 'clsx', 'tailwind-merge'.",
-    "step_2": "Configure 'tailwind.config.js' with the colors and fonts provided above. Add custom animations.",
-    "step_3": "Build the 'Header' first. It must be sticky, minimal, and use the 'glassmorphism' style. Tabs: Films, Trailers, Screenplays.",
-    "step_4": "Implement 'Films' page (Home). Use the 'hero_backgrounds' for the main banner. Implement 'netflix_rail' for categories.",
-    "step_5": "Implement 'Screenplays' page. This is a Marketplace. Use 'screenplay_card' style. It should look like a high-end data dashboard, not a movie site.",
-    "step_6": "Implement 'Trailers' page. Use a grid layout with video hover states.",
-    "general": "Do not ask questions. If a detail is missing, decide based on the 'Cinematic/Premium' ethos. Use mock data for movies and screenplays."
+  "accessibility": {
+    "contrast": "Ensure all Sterling Silver text against Abyssal Black meets WCAG AA standards.",
+    "motion": "Respect prefers-reduced-motion for the parallax and continuous icon floats.",
+    "testing": "All interactive and key informational elements MUST include a data-testid attribute (e.g., data-testid='hero-email-input', data-testid='premium-pricing-button')."
   },
-  "UNIVERSAL_GUIDELINES": [
-    "Always use 'data-testid' on interactive elements.",
-    "Never use pure black (#000000) for backgrounds unless it's a video player overlay. Use #020204.",
-    "Text should never be pure white (#FFFFFF) on large paragraphs. Use #E2E8F0 or #CBD5E1.",
-    "Use 'gap-8' or 'gap-12' for section spacing. Do not crowd the UI.",
-    "Interactive elements must have a 'focus-visible' ring for accessibility.",
-    "Images must have 'alt' tags."
+  "instructions_to_main_agent": [
+    "You must build a single landing page with dark theme.",
+    "Replace all previous 'Gold' accents with the specified Cyber Cyan (#00E5FF) and Deep Amethyst (#7000FF) scheme.",
+    "Implement the 'Noise Overlay' as a fixed background div to ensure the cinematic film grain feel across the entire experience.",
+    "Use Framer Motion extensively for scroll animations, parallax, and the horizontal scroll Film Showcase section.",
+    "For the Features section, use a strict Bento grid layout with asymmetric spans.",
+    "DO NOT use Inter or standard sans fonts for headings. Use the imported Unbounded font.",
+    "Do not use generic fully transparent backgrounds for floating navigation; use 'Crystal Glass' (bg-black/40 backdrop-blur-2xl).",
+    "Add 'data-testid' to all buttons, inputs, and links."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur).",
+    "DO NOT apply universal transition (transition: all). Always add transitions for specific interactive elements excluding transforms.",
+    "DO NOT center align the app container (.App { text-align: center; } is banned).",
+    "Always use modern button styles like pill-shaped, or sharp button with interaction animations.",
+    "NEVER use AI assistant Emoji characters for icons. Use lucide-react.",
+    "Every interaction needs micro-animations - hover states, transitions, and entrance animations. Static = dead.",
+    "Use 2-3x more spacing than feels comfortable. Cramped designs look cheap.",
+    "Components MUST use named exports; Pages MUST use default exports."
   ]
 }
