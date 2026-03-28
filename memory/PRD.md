@@ -36,12 +36,18 @@ Netflix-Style VOD + Industry Acquisition Platform for Block Moon Studio with:
 
 ### Latest Session (Dec 2025)
 - **Splash Page Redesign (Major)**:
-  - **New Color Palette**: Replaced gold with Cyber Cyan (#00E5FF) and Deep Violet (#7000FF)
-  - **AI Aesthetics**: Neural grid backgrounds, floating AI nodes, glowing icons, tracing beam borders, glassmorphism
-  - **New Typography**: Unbounded (headings), Manrope (body), JetBrains Mono (numbers)
-  - **AI-themed Icons**: Network, Cpu, Shield, Globe, Brain, CircuitBoard from lucide-react
-  - **Premium Effects**: Gradient orbs, scan line animations, 3D tilt cards
-  - **All sections redesigned**: Hero, Stats, Film Showcase, Features (Bento grid), Pricing (with animated border), CTA, Footer
+  - **Gold Color Palette** matching logo: #C9A961, #E5D4A1, #8B6914
+  - **Cinematic Typography**: 
+    - Bebas Neue (movie poster style for headings)
+    - Space Grotesk (buttons/labels)
+    - Outfit (body text)
+  - **Premium Design Elements**:
+    - Gold corner accent frames
+    - Cinema background with sepia filter
+    - Gold gradient on "STUDIO" text
+    - Gold-bordered feature cards
+    - Gold corner accents on Premium pricing card
+  - **All sections**: Hero (with logo), Stats, Film Showcase, Features, Pricing, CTA, Footer
 - **Sideways Expanding Card Hover Feature** (Films Page):
   - 2-second delay before expansion triggers
   - Cards expand SIDEWAYS (horizontally) to the right by 280px
