@@ -122,18 +122,18 @@ function App() {
           <Routes>
             <Route path="/" element={<SplashPage />} />
             <Route path="/films" element={<FilmsPage />} />
-            <Route path="/films/:id" element={<><Header /><main className="pt-20"><FilmDetailPage /></main></>} />
-            <Route path="/trailers" element={<><Header /><main className="pt-20"><TrailersPage /></main></>} />
-            <Route path="/trailers/:id" element={<><Header /><main className="pt-20"><TrailerDetailPage /></main></>} />
-            <Route path="/screenplays" element={<><Header /><main className="pt-20"><ScreenplaysPage /></main></>} />
-            <Route path="/screenplays/:id" element={<><Header /><main className="pt-20"><ScreenplayDetailPage /></main></>} />
+            <Route path="/films/:id" element={<><Header /><main className="pt-20"><FilmDetailPage /></main><Footer /></>} />
+            <Route path="/trailers" element={<><Header /><main className="pt-20"><TrailersPage /></main><Footer /></>} />
+            <Route path="/trailers/:id" element={<><Header /><main className="pt-20"><TrailerDetailPage /></main><Footer /></>} />
+            <Route path="/screenplays" element={<><Header /><main className="pt-20"><ScreenplaysPage /></main><Footer /></>} />
+            <Route path="/screenplays/:id" element={<><Header /><main className="pt-20"><ScreenplayDetailPage /></main><Footer /></>} />
             <Route path="/auth" element={<><Header /><main className="pt-20"><AuthPage /></main></>} />
-            <Route path="/profile" element={<><Header /><main className="pt-20"><ProfilePage /></main></>} />
-            <Route path="/search" element={<><Header /><main className="pt-20"><SearchPage /></main></>} />
-            <Route path="/about" element={<><Header /><main className="pt-20"><AboutPage /></main></>} />
-            <Route path="/contact" element={<><Header /><main className="pt-20"><ContactPage /></main></>} />
-            <Route path="/terms" element={<><Header /><main className="pt-20"><TermsPage /></main></>} />
-            <Route path="/privacy" element={<><Header /><main className="pt-20"><PrivacyPage /></main></>} />
+            <Route path="/profile" element={<><Header /><main className="pt-20"><ProfilePage /></main><Footer /></>} />
+            <Route path="/search" element={<><Header /><main className="pt-20"><SearchPage /></main><Footer /></>} />
+            <Route path="/about" element={<><Header /><main className="pt-20"><AboutPage /></main><Footer /></>} />
+            <Route path="/contact" element={<><Header /><main className="pt-20"><ContactPage /></main><Footer /></>} />
+            <Route path="/terms" element={<><Header /><main className="pt-20"><TermsPage /></main><Footer /></>} />
+            <Route path="/privacy" element={<><Header /><main className="pt-20"><PrivacyPage /></main><Footer /></>} />
           </Routes>
           <Toaster position="bottom-right" theme="dark" />
         </BrowserRouter>

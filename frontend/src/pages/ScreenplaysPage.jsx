@@ -156,37 +156,37 @@ const ScreenplaysPage = () => {
 
             {/* Search Card */}
             <motion.div className="relative" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }}>
-              <div className="bg-[#111] border border-white/10 rounded-3xl p-8">
+              <div className="bg-[#0F0F11] border border-[#C9A961]/30 rounded-3xl p-8">
                 <h3 className="text-2xl text-white mb-6" style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}>Find Scripts</h3>
                 
                 <div className="relative mb-6">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#C9A961]" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search by title or keyword..."
-                    className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-4 text-white placeholder-slate-500 focus:outline-none focus:border-[#C9A961]/50"
+                    className="w-full bg-black/40 border border-[#C9A961]/20 rounded-xl pl-12 pr-4 py-4 text-white placeholder-slate-400 focus:outline-none focus:border-[#C9A961]/60"
                     style={{ fontFamily: 'Outfit, sans-serif' }}
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-4 mb-6">
                   <div className="relative">
-                    <select value={selectedGenre} onChange={(e) => setSelectedGenre(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white appearance-none cursor-pointer focus:outline-none focus:border-[#C9A961]/50">
+                    <select value={selectedGenre} onChange={(e) => setSelectedGenre(e.target.value)} className="w-full bg-black/40 border border-[#C9A961]/20 rounded-xl px-4 py-3 text-white appearance-none cursor-pointer focus:outline-none focus:border-[#C9A961]/60" style={{ fontFamily: 'Outfit, sans-serif' }}>
                       {genres.map(g => <option key={g} value={g} className="bg-[#111]">{g === "All" ? "All Genres" : g}</option>)}
                     </select>
-                    <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                    <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#C9A961] pointer-events-none" />
                   </div>
                   <div className="relative">
-                    <select value={selectedFormat} onChange={(e) => setSelectedFormat(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white appearance-none cursor-pointer focus:outline-none focus:border-[#C9A961]/50">
+                    <select value={selectedFormat} onChange={(e) => setSelectedFormat(e.target.value)} className="w-full bg-black/40 border border-[#C9A961]/20 rounded-xl px-4 py-3 text-white appearance-none cursor-pointer focus:outline-none focus:border-[#C9A961]/60" style={{ fontFamily: 'Outfit, sans-serif' }}>
                       {formats.map(f => <option key={f} value={f} className="bg-[#111]">{f === "All" ? "All Formats" : f}</option>)}
                     </select>
-                    <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                    <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#C9A961] pointer-events-none" />
                   </div>
                 </div>
 
-                <Button className="w-full bg-[#C9A961] text-black hover:bg-[#D4B872] py-4 rounded-xl font-semibold">
+                <Button className="w-full bg-[#C9A961] text-black hover:bg-[#D4B872] py-4 rounded-xl font-semibold uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
                   Search Scripts
                 </Button>
               </div>
@@ -267,64 +267,72 @@ const ScreenplayCard = ({ screenplay, user, navigate }) => {
   return (
     <TiltCard className="h-full">
       <motion.div
-        className="relative h-full bg-gradient-to-br from-[#111] to-[#0a0a0a] border border-white/10 rounded-2xl overflow-hidden group hover:border-[#C9A961]/30 transition-all"
+        className="relative h-full bg-[#0F0F11] border border-[#C9A961]/20 rounded-2xl overflow-hidden group hover:border-[#C9A961]/50 transition-all"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         whileHover={{ y: -5 }}
+        style={{ boxShadow: isHovered ? '0 20px 40px rgba(201,169,97,0.15)' : 'none' }}
       >
         {/* Header */}
-        <div className="p-6 pb-0">
+        <div className="p-6">
           <div className="flex items-start justify-between mb-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#C9A961]/20 to-[#C9A961]/5 flex items-center justify-center border border-[#C9A961]/20">
+            <div className="w-14 h-14 rounded-2xl bg-[#C9A961]/10 flex items-center justify-center border border-[#C9A961]/30">
               <FileText className="w-7 h-7 text-[#C9A961]" />
             </div>
             <div className="flex items-center gap-2">
-              <span className={`px-3 py-1 rounded-full text-xs font-medium ${screenplay.status === "Available" ? "bg-green-500/20 text-green-400" : "bg-yellow-500/20 text-yellow-400"}`}>
+              <span className={`px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider ${screenplay.status === "Available" ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "bg-amber-500/20 text-amber-400 border border-amber-500/30"}`} style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
                 {screenplay.status}
               </span>
             </div>
           </div>
 
-          <span className="text-[#C9A961] text-sm font-medium">{screenplay.genre}</span>
-          <h3 className="text-xl font-bold text-white mt-1 mb-2 group-hover:text-[#C9A961] transition-colors">{screenplay.title}</h3>
-          <p className="text-slate-500 text-sm line-clamp-2 mb-4">{screenplay.logline}</p>
+          <span className="text-[#C9A961] text-sm font-semibold uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>{screenplay.genre}</span>
+          <h3 className="text-2xl text-white mt-2 mb-3 group-hover:text-[#C9A961] transition-colors" style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}>{screenplay.title}</h3>
+          
+          {/* Synopsis - Full display with scroll if needed */}
+          <div className="bg-black/30 rounded-xl p-4 mb-4 border border-white/5">
+            <p className="text-slate-300 text-sm leading-relaxed" style={{ fontFamily: 'Outfit, sans-serif' }}>
+              {screenplay.logline}
+            </p>
+          </div>
         </div>
 
         {/* Meta */}
-        <div className="px-6 py-4 border-t border-white/5">
+        <div className="px-6 py-4 bg-black/20 border-t border-[#C9A961]/10">
           <div className="grid grid-cols-3 gap-4 text-sm">
             <div>
-              <p className="text-slate-600 text-xs mb-1">Format</p>
-              <p className="text-slate-300 font-medium">{screenplay.format}</p>
+              <p className="text-[#C9A961]/60 text-xs mb-1 uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Format</p>
+              <p className="text-white font-medium" style={{ fontFamily: 'Outfit, sans-serif' }}>{screenplay.format}</p>
             </div>
             <div>
-              <p className="text-slate-600 text-xs mb-1">Pages</p>
-              <p className="text-slate-300 font-medium">{screenplay.pages}</p>
+              <p className="text-[#C9A961]/60 text-xs mb-1 uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Pages</p>
+              <p className="text-white font-medium" style={{ fontFamily: 'Outfit, sans-serif' }}>{screenplay.pages}</p>
             </div>
             <div>
-              <p className="text-slate-600 text-xs mb-1">Budget</p>
-              <p className="text-[#C9A961] font-medium">{screenplay.budget_range}</p>
+              <p className="text-[#C9A961]/60 text-xs mb-1 uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Budget</p>
+              <p className="text-[#C9A961] font-semibold" style={{ fontFamily: 'Outfit, sans-serif' }}>{screenplay.budget_range}</p>
             </div>
           </div>
         </div>
 
         {/* Writer */}
-        <div className="px-6 py-4 border-t border-white/5">
+        <div className="px-6 py-4 bg-black/10 border-t border-[#C9A961]/10">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#C9A961] to-[#8B6914] flex items-center justify-center text-black font-bold">
+              <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#C9A961] to-[#8B6914] flex items-center justify-center text-black font-bold text-lg" style={{ fontFamily: 'Bebas Neue, sans-serif' }}>
                 {screenplay.writer?.charAt(0)}
               </div>
               <div>
-                <p className="text-white font-medium text-sm">{screenplay.writer}</p>
-                <p className="text-slate-500 text-xs">Writer</p>
+                <p className="text-white font-medium" style={{ fontFamily: 'Outfit, sans-serif' }}>{screenplay.writer}</p>
+                <p className="text-slate-500 text-xs uppercase tracking-wider" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Writer</p>
               </div>
             </div>
             <motion.button
               onClick={handleAccess}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="px-4 py-2 bg-[#C9A961]/10 border border-[#C9A961]/30 rounded-lg text-[#C9A961] text-sm font-medium hover:bg-[#C9A961]/20 transition-colors flex items-center gap-2"
+              className="px-5 py-2.5 bg-[#C9A961] text-black rounded-lg text-sm font-semibold hover:bg-[#D4B872] transition-colors flex items-center gap-2 uppercase tracking-wider"
+              style={{ fontFamily: 'Space Grotesk, sans-serif' }}
             >
               <Lock className="w-4 h-4" />Request
             </motion.button>
