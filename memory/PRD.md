@@ -35,18 +35,20 @@ Netflix-Style VOD + Industry Acquisition Platform for Block Moon Studio with:
 ## What's Been Implemented
 
 ### Latest Session (Dec 2025)
+- **Splash Page Redesign (Major)**:
+  - **New Color Palette**: Replaced gold with Cyber Cyan (#00E5FF) and Deep Violet (#7000FF)
+  - **AI Aesthetics**: Neural grid backgrounds, floating AI nodes, glowing icons, tracing beam borders, glassmorphism
+  - **New Typography**: Unbounded (headings), Manrope (body), JetBrains Mono (numbers)
+  - **AI-themed Icons**: Network, Cpu, Shield, Globe, Brain, CircuitBoard from lucide-react
+  - **Premium Effects**: Gradient orbs, scan line animations, 3D tilt cards
+  - **All sections redesigned**: Hero, Stats, Film Showcase, Features (Bento grid), Pricing (with animated border), CTA, Footer
 - **Sideways Expanding Card Hover Feature** (Films Page):
-  - **2-second delay** before expansion triggers
-  - Cards expand **SIDEWAYS (horizontally)** to the right by 280px
-  - Initial hover (before 2s): slight scale (1.05x) + play button overlay
-  - After 2s hover: info panel slides in from the right showing: title, year, duration, rating/10, genres, synopsis, Play Now/Info/Watchlist buttons
-  - Timer resets if mouse leaves before 2 seconds
-  - Spring animation for smooth transitions
-- **Splash Page Layout Fix**:
-  - Reduced HorizontalScroll height from 150vh to 100vh
-  - Increased sticky content from 70vh to 80vh
-  - Reduced empty space between horizontal showcase and Features section
-  - Active Viewers counter shows 405,000
+  - 2-second delay before expansion triggers
+  - Cards expand SIDEWAYS (horizontally) to the right by 280px
+  - Adjacent cards shift to make room, return to original position on collapse
+- **Top 10 Card Alignment Fix**:
+  - Fixed cardHeight (330px) with absolute positioned rank numbers
+  - 0px variance in height and bottom alignment across all cards
 
 ### Previous Sessions
 - Figma-style redesign with scroll-triggered animations across all pages
