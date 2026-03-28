@@ -3,13 +3,330 @@ import { Link, useNavigate } from "react-router-dom";
 import { 
   FileText, Search, ChevronDown, Lock, Star, BookOpen, 
   ArrowRight, Bookmark, Eye, TrendingUp, Award, Users,
-  Clock, DollarSign, Filter, X, Grid, List
+  Clock, DollarSign, Filter, X, Grid, List, ChevronLeft, ChevronRight
 } from "lucide-react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import axios from "axios";
 import { API, useAuth } from "@/App";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+
+// Script Preview Modal Component
+const ScriptPreviewModal = ({ screenplay, isOpen, onClose, user, navigate }) => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const totalPages = 3;
+  
+  if (!isOpen || !screenplay) return null;
+
+  // Generate sample script content based on the screenplay data
+  const generateScriptPages = () => {
+    const title = screenplay.title?.toUpperCase() || "UNTITLED";
+    const writer = screenplay.writer_name || screenplay.writer || "Unknown Writer";
+    const genre = screenplay.genre || "Drama";
+    const logline = screenplay.logline || "";
+    const synopsis = screenplay.synopsis || screenplay.logline || "";
+    
+    // Create realistic screenplay-formatted pages
+    const pages = [
+      // Page 1 - Title Page
+      {
+        content: `
+
+
+
+
+
+
+
+
+
+
+
+
+                                    ${title}
+
+                                       by
+
+                                   ${writer}
+
+
+
+
+
+
+
+
+
+
+                                                    
+                                                    Draft: First Draft
+                                                    ${new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                                                    
+                                                    Block Moon Studio
+                                                    contact@blockmoonstudio.com`
+      },
+      // Page 2 - Opening Scene
+      {
+        content: `FADE IN:
+
+EXT. ${getRandomLocation(genre)} - ${getRandomTimeOfDay()}
+
+${generateSceneDescription(synopsis, 1)}
+
+                              ${getRandomCharacterName(1).toUpperCase()}
+                    ${generateDialogue(synopsis, 1)}
+
+${generateAction(synopsis, 1)}
+
+                              ${getRandomCharacterName(2).toUpperCase()}
+                    ${generateDialogue(synopsis, 2)}
+
+${generateAction(synopsis, 2)}
+
+                                                              CUT TO:`
+      },
+      // Page 3 - Continuation
+      {
+        content: `INT. ${getRandomInteriorLocation(genre)} - CONTINUOUS
+
+${generateSceneDescription(synopsis, 2)}
+
+                              ${getRandomCharacterName(1).toUpperCase()}
+                         (${getRandomParenthetical()})
+                    ${generateDialogue(synopsis, 3)}
+
+${generateAction(synopsis, 3)}
+
+                              ${getRandomCharacterName(3).toUpperCase()}
+                    ${generateDialogue(synopsis, 4)}
+
+${getRandomCharacterName(1).toUpperCase()} moves closer, tension building.
+
+                              ${getRandomCharacterName(1).toUpperCase()} (CONT'D)
+                    ${generateDialogue(synopsis, 5)}
+
+                                                              FADE OUT.
+
+                              END OF SAMPLE`
+      }
+    ];
+    
+    return pages;
+  };
+
+  // Helper functions to generate realistic script content
+  function getRandomLocation(genre) {
+    const locations = {
+      "Thriller": ["ABANDONED WAREHOUSE", "DARK ALLEY", "ROOFTOP", "UNDERGROUND PARKING"],
+      "Drama": ["SUBURBAN HOME", "HOSPITAL ROOM", "COURTHOUSE", "FAMILY KITCHEN"],
+      "Sci-Fi": ["SPACE STATION", "LABORATORY", "ALIEN LANDSCAPE", "FUTURE CITYSCAPE"],
+      "Horror": ["OLD MANSION", "FOGGY CEMETERY", "ISOLATED CABIN", "DARK FOREST"],
+      "Comedy": ["COFFEE SHOP", "OFFICE BUILDING", "BEACH", "APARTMENT COMPLEX"],
+      "Action": ["DOWNTOWN STREETS", "MILITARY BASE", "JUNGLE", "SKYSCRAPER"],
+      "Romance": ["PARIS CAFÉ", "BEACH SUNSET", "ROOFTOP GARDEN", "BOOKSTORE"],
+      "default": ["CITY STREET", "OFFICE", "HOME", "PARK"]
+    };
+    const genreKey = Object.keys(locations).find(k => genre?.toLowerCase().includes(k.toLowerCase())) || "default";
+    const locs = locations[genreKey];
+    return locs[Math.floor(Math.random() * locs.length)];
+  }
+
+  function getRandomInteriorLocation(genre) {
+    const locations = {
+      "Thriller": ["SAFE HOUSE", "INTERROGATION ROOM", "SURVEILLANCE VAN"],
+      "Drama": ["LIVING ROOM", "HOSPITAL CORRIDOR", "OFFICE"],
+      "Sci-Fi": ["CONTROL ROOM", "CRYO CHAMBER", "COMMAND BRIDGE"],
+      "default": ["OFFICE", "LIVING ROOM", "HALLWAY"]
+    };
+    const genreKey = Object.keys(locations).find(k => genre?.toLowerCase().includes(k.toLowerCase())) || "default";
+    const locs = locations[genreKey];
+    return locs[Math.floor(Math.random() * locs.length)];
+  }
+
+  function getRandomTimeOfDay() {
+    const times = ["DAY", "NIGHT", "DUSK", "DAWN", "MORNING", "EVENING"];
+    return times[Math.floor(Math.random() * times.length)];
+  }
+
+  function getRandomCharacterName(index) {
+    const names = ["ALEX", "MORGAN", "JAMES", "SARAH", "DETECTIVE CHEN", "DR. REEVES", "MAYA", "COLE"];
+    return names[index % names.length];
+  }
+
+  function getRandomParenthetical() {
+    const parentheticals = ["quietly", "with urgency", "hesitant", "firm", "emotional", "whispering"];
+    return parentheticals[Math.floor(Math.random() * parentheticals.length)];
+  }
+
+  function generateSceneDescription(synopsis, variant) {
+    const synopsisWords = synopsis.split(' ').slice(0, 30).join(' ');
+    const descriptions = [
+      `The camera slowly pans across the scene. We see hints of what's to come - ${synopsisWords.slice(0, 100)}...`,
+      `Shadows dance across the walls. The atmosphere is tense, charged with unspoken words and hidden secrets.`,
+      `A moment of stillness. Then, movement. Everything is about to change.`
+    ];
+    return descriptions[variant % descriptions.length];
+  }
+
+  function generateDialogue(synopsis, variant) {
+    const words = synopsis.split(' ');
+    const dialogues = [
+      "You don't understand what's at stake here.",
+      "I've seen things... things that can't be explained.",
+      "There's no going back after this.",
+      "Trust me. I know what I'm doing.",
+      "This changes everything we thought we knew."
+    ];
+    return dialogues[variant % dialogues.length];
+  }
+
+  function generateAction(synopsis, variant) {
+    const actions = [
+      "A beat. The weight of the moment hangs in the air.",
+      "They exchange a knowing look.",
+      "The tension is palpable. Neither wants to make the first move."
+    ];
+    return actions[variant % actions.length];
+  }
+
+  const pages = generateScriptPages();
+
+  const handleRequest = () => {
+    if (!user) {
+      toast.error("Please sign in to request access");
+      navigate("/auth");
+      return;
+    }
+    toast.success("Full script access requested!");
+    onClose();
+  };
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm"
+        onClick={onClose}
+      >
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.9, y: 20 }}
+          transition={{ type: "spring", damping: 25, stiffness: 300 }}
+          className="relative w-full max-w-3xl max-h-[90vh] overflow-hidden rounded-2xl bg-[#0F0F11] border border-[#C9A961]/30"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between p-4 border-b border-[#C9A961]/20 bg-[#0a0a0b]">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-[#C9A961]/10 flex items-center justify-center border border-[#C9A961]/30">
+                <FileText className="w-5 h-5 text-[#C9A961]" />
+              </div>
+              <div>
+                <h3 className="text-lg text-white" style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}>
+                  {screenplay.title}
+                </h3>
+                <p className="text-xs text-slate-500" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                  Sample Preview • {screenplay.writer_name || screenplay.writer}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={onClose}
+              className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center transition-colors"
+            >
+              <X className="w-4 h-4 text-slate-400" />
+            </button>
+          </div>
+
+          {/* Script Page Display */}
+          <div className="relative bg-white overflow-auto" style={{ height: 'calc(90vh - 180px)' }}>
+            <div 
+              className="mx-auto my-6 bg-white shadow-2xl"
+              style={{ 
+                width: '90%',
+                maxWidth: '600px',
+                minHeight: '700px',
+                padding: '60px 50px',
+                fontFamily: 'Courier New, Courier, monospace',
+                fontSize: '12px',
+                lineHeight: '1.5',
+                whiteSpace: 'pre-wrap',
+                color: '#000'
+              }}
+            >
+              {pages[currentPage - 1]?.content}
+            </div>
+            
+            {/* Page Number */}
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs text-slate-400" style={{ fontFamily: 'Outfit, sans-serif' }}>
+              Page {currentPage} of {totalPages}
+            </div>
+
+            {/* Watermark */}
+            <div 
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-6xl font-bold text-black/5 rotate-[-30deg] pointer-events-none select-none"
+              style={{ fontFamily: 'Bebas Neue, sans-serif' }}
+            >
+              SAMPLE PREVIEW
+            </div>
+          </div>
+
+          {/* Footer - Navigation & Actions */}
+          <div className="flex items-center justify-between p-4 border-t border-[#C9A961]/20 bg-[#0a0a0b]">
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                disabled={currentPage === 1}
+                className="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4 text-white" />
+              </button>
+              <div className="flex items-center gap-1">
+                {[1, 2, 3].map((page) => (
+                  <button
+                    key={page}
+                    onClick={() => setCurrentPage(page)}
+                    className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
+                      currentPage === page 
+                        ? 'bg-[#C9A961] text-black' 
+                        : 'bg-white/5 text-slate-400 hover:bg-white/10'
+                    }`}
+                    style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+                  >
+                    {page}
+                  </button>
+                ))}
+              </div>
+              <button
+                onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+                disabled={currentPage === totalPages}
+                className="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center transition-colors"
+              >
+                <ChevronRight className="w-4 h-4 text-white" />
+              </button>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-slate-500" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                Want to read more?
+              </span>
+              <Button
+                onClick={handleRequest}
+                className="bg-[#C9A961] text-black hover:bg-[#D4B872] px-5 py-2 rounded-lg font-semibold text-sm flex items-center gap-2 uppercase tracking-wider"
+                style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+              >
+                <Lock className="w-3 h-3" /> Request Full Script
+              </Button>
+            </div>
+          </div>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+};
 
 const ScreenplaysPage = () => {
   const [screenplays, setScreenplays] = useState([]);
@@ -20,6 +337,7 @@ const ScreenplaysPage = () => {
   const [selectedStatus, setSelectedStatus] = useState("All");
   const [viewMode, setViewMode] = useState("grid");
   const [featuredScript, setFeaturedScript] = useState(null);
+  const [previewScript, setPreviewScript] = useState(null);
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -74,6 +392,15 @@ const ScreenplaysPage = () => {
 
   return (
     <div className="min-h-screen bg-[#030303]">
+      
+      {/* Script Preview Modal */}
+      <ScriptPreviewModal 
+        screenplay={previewScript}
+        isOpen={!!previewScript}
+        onClose={() => setPreviewScript(null)}
+        user={user}
+        navigate={navigate}
+      />
       
       {/* Hero Section - Featured Script Spotlight */}
       <section className="relative pt-8 pb-16 px-6 md:px-12 lg:px-20">
@@ -198,8 +525,9 @@ const ScreenplaysPage = () => {
                       variant="outline"
                       className="border-[#C9A961]/30 text-[#C9A961] hover:bg-[#C9A961]/10 px-6 py-5 rounded-lg font-semibold text-sm flex items-center gap-2 uppercase tracking-wider"
                       style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+                      onClick={() => setPreviewScript(featuredScript)}
                     >
-                      <Bookmark className="w-4 h-4" /> Save
+                      <Eye className="w-4 h-4" /> Preview Sample
                     </Button>
                   </div>
                 </div>
@@ -327,9 +655,19 @@ const ScreenplaysPage = () => {
                     transition={{ delay: index * 0.05 }}
                   >
                     {viewMode === "grid" ? (
-                      <ScriptCard screenplay={screenplay} user={user} navigate={navigate} />
+                      <ScriptCard 
+                        screenplay={screenplay} 
+                        user={user} 
+                        navigate={navigate}
+                        onPreview={() => setPreviewScript(screenplay)}
+                      />
                     ) : (
-                      <ScriptListItem screenplay={screenplay} user={user} navigate={navigate} />
+                      <ScriptListItem 
+                        screenplay={screenplay} 
+                        user={user} 
+                        navigate={navigate}
+                        onPreview={() => setPreviewScript(screenplay)}
+                      />
                     )}
                   </motion.div>
                 ))}
@@ -406,7 +744,7 @@ const ScreenplaysPage = () => {
 };
 
 // Grid Card Component
-const ScriptCard = ({ screenplay, user, navigate }) => {
+const ScriptCard = ({ screenplay, user, navigate, onPreview }) => {
   const [isHovered, setIsHovered] = useState(false);
   const writerName = screenplay.writer_name || screenplay.writer || "Unknown";
   const pageCount = screenplay.page_count || screenplay.pages || "N/A";
@@ -451,8 +789,9 @@ const ScriptCard = ({ screenplay, user, navigate }) => {
           </div>
           
           <h3 
-            className="text-xl text-white mb-2 group-hover:text-[#C9A961] transition-colors line-clamp-1"
+            className="text-xl text-white mb-2 group-hover:text-[#C9A961] transition-colors line-clamp-1 cursor-pointer"
             style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}
+            onClick={onPreview}
           >
             {screenplay.title}
           </h3>
@@ -460,6 +799,17 @@ const ScriptCard = ({ screenplay, user, navigate }) => {
           <p className="text-slate-400 text-sm leading-relaxed line-clamp-3" style={{ fontFamily: 'Outfit, sans-serif' }}>
             {screenplay.logline}
           </p>
+        </div>
+
+        {/* Preview Button */}
+        <div className="px-5 pb-3">
+          <button
+            onClick={onPreview}
+            className="w-full py-2.5 bg-[#C9A961]/5 hover:bg-[#C9A961]/15 border border-[#C9A961]/20 hover:border-[#C9A961]/40 rounded-lg text-[#C9A961] text-xs font-semibold transition-all flex items-center justify-center gap-2 uppercase tracking-wider"
+            style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+          >
+            <Eye className="w-3.5 h-3.5" /> Preview Sample
+          </button>
         </div>
 
         {/* Meta Info */}
@@ -505,7 +855,7 @@ const ScriptCard = ({ screenplay, user, navigate }) => {
 };
 
 // List Item Component
-const ScriptListItem = ({ screenplay, user, navigate }) => {
+const ScriptListItem = ({ screenplay, user, navigate, onPreview }) => {
   const writerName = screenplay.writer_name || screenplay.writer || "Unknown";
   const pageCount = screenplay.page_count || screenplay.pages || "N/A";
 
@@ -544,8 +894,9 @@ const ScriptListItem = ({ screenplay, user, navigate }) => {
             </span>
           </div>
           <h3 
-            className="text-lg text-white group-hover:text-[#C9A961] transition-colors truncate"
+            className="text-lg text-white group-hover:text-[#C9A961] transition-colors truncate cursor-pointer"
             style={{ fontFamily: 'Bebas Neue, sans-serif', letterSpacing: '0.02em' }}
+            onClick={onPreview}
           >
             {screenplay.title}
           </h3>
@@ -570,14 +921,21 @@ const ScriptListItem = ({ screenplay, user, navigate }) => {
           </div>
         </div>
 
-        {/* Right - Writer & Action */}
-        <div className="flex items-center gap-4">
+        {/* Right - Writer & Actions */}
+        <div className="flex items-center gap-3">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#C9A961] to-[#8B6914] flex items-center justify-center text-black font-bold text-sm" style={{ fontFamily: 'Bebas Neue, sans-serif' }}>
               {writerName.charAt(0)}
             </div>
             <p className="text-white text-sm font-medium hidden lg:block" style={{ fontFamily: 'Outfit, sans-serif' }}>{writerName}</p>
           </div>
+          <button
+            onClick={onPreview}
+            className="px-3 py-2 bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 uppercase tracking-wider"
+            style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+          >
+            <Eye className="w-3 h-3" /> Preview
+          </button>
           <button
             onClick={handleRequest}
             className="px-4 py-2 bg-[#C9A961] hover:bg-[#D4B872] text-black rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 uppercase tracking-wider"
