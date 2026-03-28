@@ -35,18 +35,14 @@ Netflix-Style VOD + Industry Acquisition Platform for Block Moon Studio with:
 ## What's Been Implemented
 
 ### Latest Session (Dec 2025)
+- **Site-Wide Font Update**:
+  - **Bebas Neue** - Movie poster style for all headings (titles, category names)
+  - **Space Grotesk** - Clean modern font for buttons/labels with uppercase tracking
+  - **Outfit** - Elegant font for body text
+  - Applied to: Header, Footer, Films, Trailers, Screenplays, Auth pages
 - **Splash Page Redesign (Major)**:
   - **Gold Color Palette** matching logo: #C9A961, #E5D4A1, #8B6914
-  - **Cinematic Typography**: 
-    - Bebas Neue (movie poster style for headings)
-    - Space Grotesk (buttons/labels)
-    - Outfit (body text)
-  - **Premium Design Elements**:
-    - Gold corner accent frames
-    - Cinema background with sepia filter
-    - Gold gradient on "STUDIO" text
-    - Gold-bordered feature cards
-    - Gold corner accents on Premium pricing card
+  - **Premium Design Elements**: Gold corner accent frames, cinema background, gold-bordered cards
   - **All sections**: Hero (with logo), Stats, Film Showcase, Features, Pricing, CTA, Footer
 - **Sideways Expanding Card Hover Feature** (Films Page):
   - 2-second delay before expansion triggers
